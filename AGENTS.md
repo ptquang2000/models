@@ -83,6 +83,13 @@ before you ask. An item whose source sits at `todo` or `reading` is not retrieva
 unannounced quiz on unseen material. Leave it in the queue with `waiting` in the result
 column and pick the next askable item.
 
+**The question must come from the material.** Every queue item names the exact material in
+its `material` column: section plus problem number, or page range. The question restates
+that material. Ask the recorded item. Do not add a part at ask time, even a definition or a
+"why". An item with no problem or page pin is not askable; fix the pin first. If an ask
+extends the recorded item, withdraw it, write `void` in the result column, and re-ask the
+recorded item later.
+
 Two exceptions, both narrow:
 - A `partial` item may be re-asked on a weaker claim that the source does cover. Name the
   narrower claim out loud.

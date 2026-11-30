@@ -57,6 +57,9 @@ The learner states the rule and computes the cases.
   vector `y`.
 - **Output:** three index sets. A scaler with `fit` and `transform`. An MSE function.
 - **Shapes:** `X` is `n × d`. `y` is `n × 1`. The split returns index vectors.
+- **Size rule (rule B, signed 2026-11-28):** each set gets `floor(share × n)` rows. Leftover
+  rows go one at a time to the set with the largest fractional part of `share × n`. On a tie,
+  the order is train → validation → test. A set receives at most one leftover row.
 - **Error cases:** an empty set must return an error. A share that leaves no test row must
   return an error.
 - **No ML library:** the split, the scaler, and MSE are hand-written.
@@ -66,7 +69,7 @@ The learner states the rule and computes the cases.
 Write this before the code. Compute the cases by hand first.
 
 - **Invariants:** the split is reproducible from its seed, disjoint, and exhaustive. The
-  three sizes follow one stated rule, including when the shares do not divide evenly.
+  three sizes follow rule B (2026-11-28), including when the shares do not divide evenly.
 - **Oracle or closed form:** each metric matches a hand-computed fixture to 1e-12.
 - **Degenerate cases:** `n = 3` at 60/20/20. `n = 10`. `n = 11`. `n = 8`.
 - **Leak test:** a deliberately leaky scaler test must fail.

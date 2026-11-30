@@ -47,6 +47,8 @@ Scratchpad for preferences, decisions, and open questions. Not a progress log �
 | 2026-11-26 | A failed diagnostic or gate adds a prerequisite study element | The path must fill a knowledge gap. The main element waits. The learner does not grind. |
 | 2026-11-27 | Model tests compile through the platform build (`linux_models.rs --test`), not through `models.rs` | Learner's call. Consequence: a platform that is not wired with `#[cfg(test)] mod test_models;` has no model tests. All three platforms were wired the same day |
 | 2026-11-27 | Test input paths are relative, and the test binary runs from the repo root | Learner's call. Consequence: the same binary fails from `build/`; the failure message must name the path |
+| 2026-11-28 | Retrieval items pin the exact material (section + problem number, or page range), and the ask quotes the recorded item | The check-in on 2026-11-28 added a definition and a "why" that are not in §1.1 problem 1. The section-status gate did not catch content drift. The ask was withdrawn as `void` |
+| 2026-11-28 | Split leftover rule B: largest fractional part, tie train → validation → test | Learner's choice after the A/B comparison at `n = 7`. Supersedes the unsigned TA draft of 2026-11-25 |
 
 ## Baseline
 

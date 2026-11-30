@@ -62,11 +62,10 @@ elapsed is not a progress metric.</p>
 <li>Model: Phase 0 lab harness (Rust, hand-rolled <code>Mat</code>)</li>
 <li>Reading: ISL §2.2, <em>Assessing Model Accuracy</em> (stop at the Python lab)</li>
 <li>Prerequisite: programming diagnostic (see <code>../study/0000-lab-harness.md</code>)</li>
-<li>Next action: sign the split size rule (A, B, or a third), then compute the four cases by hand
-  (<code>n = 10, 11, 8, 3</code> at <code>60 / 20 / 20</code>), then write the acceptance test from them, then
-  the sizes code</li>
-<li>Last session: 2026-11-27 (element 0 diagnostic passed; file read + 4 fixtures; gap unit 0000a
-  closed; LR-0004)</li>
+<li>Next action: write the acceptance test from the four cases
+  (<code>(6,2,2)</code>, <code>(7,2,2)</code>, <code>(5,2,1)</code>, <code>(2,1,0)</code>, with
+  <code>n = 3</code> as the error case), then the sizes code</li>
+<li>Last session: 2026-11-30 (§1.1 re-say closed, LR-0005; win32 rerun green)</li>
 </ul>
 <h2>Prerequisite: programming</h2>
 <p>Programming is a prerequisite. The path tests it once, before element 0. A failure adds a
@@ -652,14 +651,17 @@ Tick only after an explain-back.</p>
 <p>Spaced review, not a schedule. Ask the next item whenever a session starts, regardless of
 dates. Wrong answers go back one interval (1 → 3 → 7 → 21 days). Retrieval never blocks
 forward progress; if an item is weak, drill it, then continue the phase.</p>
-<p><strong>Gate:</strong> an item is askable only when its <code>source</code> is <code>verified</code> or later. A row with
-<code>waiting</code> in the result column sits out until its source gets there. Rule and exceptions:
-<code>../AGENTS.md</code>, session loop step 1.</p>
+<p><strong>Gate:</strong> an item is askable only when its <code>source</code> is <code>verified</code> or later
+<strong>and</strong> the question restates the material named in its <code>material</code> column. Ask the
+recorded item. Do not add a part at ask time. A row with <code>waiting</code> in the result column
+sits out until its source gets there. Rule and exceptions: <code>../AGENTS.md</code>, session loop
+step 1.</p>
 <table>
 <thead>
 <tr>
 <th>Item</th>
 <th>Source</th>
+<th>Material</th>
 <th>Last asked</th>
 <th>Suggested next</th>
 <th>Result</th>
@@ -667,22 +669,33 @@ forward progress; if an item is weak, drill it, then continue the phase.</p>
 </thead>
 <tbody>
 <tr>
-<td>What is a linear combination? What does the set of all combinations of two vectors look like?</td>
+<td>§1.1 problem 1(a)–(c): (a) <code>[1,2,3]</code>, <code>[3,6,9]</code>; (b) <code>[1,0,0]</code>, <code>[0,2,3]</code>; (c) <code>[2,0,0]</code>, <code>[0,2,2]</code>, <code>[2,2,3]</code>. Describe geometrically (line, plane, or all of R³) all linear combinations.</td>
 <td>§1.1</td>
+<td>§1.1 problem 1(a)–(c), printed p. 8</td>
+<td>2026-11-28</td>
+<td>2026-12-05</td>
+<td>pass after three sessions on it. A numeric drill worked where notation failed twice: plane for the non-parallel pair, line (the x-axis) for the parallel pair, and he found the <code>y = 0</code> obstruction unaided. Two defects: "transform" used for "scalar multiple", and the plane claim argued from its own label instead of from the count. Re-say assigned. LR-0003. 2026-11-28: ask withdrawn, <code>void</code> — it added a definition and a reason, neither in p1. Re-ask as recorded. 2026-11-28: pass. Line, plane, all of R³; part (c) correct. Labels only, so the two wording defects were not tested by p1. The re-say moved to its own item, below</td>
+</tr>
+<tr>
+<td>Define a linear combination of <code>u</code> and <code>v</code>. Why do the combinations <code>cu + dv</code> fill a plane when <code>u</code> and <code>v</code> are not parallel, and a line when they are parallel?</td>
+<td>§1.1</td>
+<td>§1.1 pp. 5–6, "The Important Questions"</td>
 <td>2026-11-30</td>
 <td>2026-12-07</td>
-<td>pass after three sessions on it. A numeric drill worked where notation failed twice: plane for the non-parallel pair, line (the x-axis) for the parallel pair, and he found the <code>y = 0</code> obstruction unaided. Two defects: "transform" used for "scalar multiple", and the plane claim argued from its own label instead of from the count. LR-0003. Re-say 2026-11-30: <code>(3,6)</code> in, <code>(3,5)</code> out, the second checked against <code>y = 2x</code>. Reason still came from the count first; the contrasting pair <code>(1,0)/(0,1)</code> vs <code>(1,0)/(2,0)</code> produced plane then line, and the condition was then stated as a relation (one vector on the same line as the other), not a count. Pass. LR-0005</td>
+<td>pass. <code>(3,6)</code> in, <code>(3,5)</code> out, the second checked against <code>y = 2x</code>. The reason still came from the count first; the contrasting pair <code>(1,0)/(0,1)</code> vs <code>(1,0)/(2,0)</code> produced plane then line, and the condition was then stated as a relation (one vector on the same line as the other), not a count. LR-0005</td>
 </tr>
 <tr>
-<td><code>w</code> at 0°, 90°, 180° to <code>v</code>: what is it, and what test proves it?</td>
+<td>§1.2 problem 3: choose a, b, c at 0°, 90°, 180° to <code>w</code>, and give the dot product that proves each angle.</td>
 <td>§1.2</td>
-<td>2026-11-24</td>
-<td>2026-12-01</td>
-<td>pass, vectors first try. First proof wrote <code>v·w = cos θ</code> (dropped <code>|v||w|</code>); corrected to the ratio and produced 1 / 0 / −1 in one line each. Side condition <code>v ≠ 0</code> still had to be supplied</td>
+<td>§1.2 problem 3, printed p. 19</td>
+<td>2026-11-30</td>
+<td>2026-12-07</td>
+<td>pass, first try on 2026-11-24 and again on 2026-11-30. 2026-11-24: first proof wrote <code>v·w = cos θ</code> (dropped <code>|v||w|</code>); corrected to the ratio and produced 1 / 0 / −1. Side condition <code>v ≠ 0</code> had to be supplied. 2026-11-30: <code>a = 2w</code>, <code>b ⟂ w</code>, <code>c = −w</code>; products 10, 0, −5 correct. Proof by scalar multiple and zero product, no ratio needed</td>
 </tr>
 <tr>
-<td>Row <code>i</code> of <code>A</code> dotted with <code>x</code>: which entry of <code>b</code> does it produce?</td>
+<td>§1.3 problem 1: compute the three dot products (row of <code>S</code>)·<code>x</code>, and name the entry of <code>b</code> each one produces.</td>
 <td>§1.3</td>
+<td>§1.3 problem 1, printed p. 29</td>
 <td>2026-11-26</td>
 <td>2026-11-29</td>
 <td>pass, first try, on a 3×2 numeric case (<code>3·1 + 4·(−1) = −1</code>, entry 2). The narrow claim only: the entry. Took two asks on 2026-11-23 and 2026-11-24, one now</td>
@@ -690,13 +703,15 @@ forward progress; if an item is weak, drill it, then continue the phase.</p>
 <tr>
 <td>Why does the column picture produce the same <code>b</code>?</td>
 <td>§2.1</td>
+<td>§2.1 pp. 40–41, Figures 2.2 and 2.4</td>
 <td>—</td>
 <td>—</td>
 <td>waiting. Asked 2026-11-24 ahead of the reading; that was my error, not a failed retrieval. Activates after §2.1 is <code>verified</code></td>
 </tr>
 <tr>
-<td>Why estimate performance on data the model hasn't seen?</td>
+<td>Why estimate performance on data the model has not seen?</td>
 <td>ISL §2.2</td>
+<td>ISL §2.2 intro, printed p. 27</td>
 <td>2026-11-24</td>
 <td>2026-11-27</td>
 <td>pass. Mechanism reached via a 2-point line (training MSE 0 for any pair of points, predictable without data). Correction absorbed: <code>f̂</code> from training, test observations only supply <code>(x0, y0)</code>. LR-0002</td>
@@ -720,8 +735,15 @@ forward progress; if an item is weak, drill it, then continue the phase.</p>
 <td>2026-11-30</td>
 <td>harness</td>
 <td>Element 0 split gate; §1.1 re-say</td>
-<td>§1.1 re-say closed (LR-0005): the span claim moved from the count of vectors to the relation between them, after the pair <code>(1,0)/(0,1)</code> vs <code>(1,0)/(2,0)</code>. Win32 baseline rebuilt and rerun: 3 tests green (<code>test_mat</code>, <code>test_mean</code>, <code>test_load_numbers</code>). The split size rule is still unsigned, so there is no acceptance test and no sizes code</td>
-<td>Sign the leftover rule, then compute <code>n = 10, 11, 8, 3</code> at 60/20/20</td>
+<td>§1.1 re-say closed (LR-0005): the span claim moved from the count of vectors to the relation between them, after the pair <code>(1,0)/(0,1)</code> vs <code>(1,0)/(2,0)</code>. Win32 baseline rebuilt and rerun: 3 tests green (<code>test_mat</code>, <code>test_mean</code>, <code>test_load_numbers</code>). Split rule B was signed 2026-11-28 (row below); the acceptance test and the sizes code are still absent. §1.2 problem 3 re-check passed: <code>a = 2w</code>, <code>b ⟂ w</code>, <code>c = −w</code>; products 10, 0, −5</td>
+<td>Write the reference card, then the acceptance test from the four cases, then the sizes code</td>
+</tr>
+<tr>
+<td>2026-11-28</td>
+<td>process</td>
+<td>Retrieval gate provenance</td>
+<td>The check-in added a definition and a "why" that are not in §1.1 problem 1. The section-status gate did not catch it. The queue gained a <code>material</code> column: every item now pins a problem number and printed page, or a page range. The ask was withdrawn as <code>void</code>; §1.1 stays due. Rule added to <code>../AGENTS.md</code> step 1. Learner confirmed ISL §2.2 read. Rule B had never been presented; the 2026-11-25 row is corrected. Rule B signed after the A/B example at <code>n = 7</code>. Four triples correct after rung 4: <code>(6,2,2)</code>, <code>(7,2,2)</code>, <code>(5,2,1)</code>, <code>(2,1,0)</code>. Rule statement corrected: largest fraction first, tie order train → validation → test. Error stated: <code>n = 3</code>, test = 0. Theory complete. The lesson had no scaler section; added 2026-11-28. Reference card assigned</td>
+<td>Write the reference card, then the acceptance test from the four triples</td>
 </tr>
 <tr>
 <td>2026-11-27</td>
@@ -748,7 +770,7 @@ forward progress; if an item is weak, drill it, then continue the phase.</p>
 <td>2026-11-25</td>
 <td>harness</td>
 <td>Build 0 split contract; §1.1 retrieval</td>
-<td>Ratio fixed at <code>60 / 20 / 20</code>. Leftover rule B (largest fractional part, tie train → validation → test) proposed and not yet signed. Empty set must error. §1.1 queue item closed after a numeric drill (LR-0003); two wording defects named. Test order changed: hand cases before the test (<code>../NOTES.md</code>). <code>models_random.rs</code> reviewed (dead file, seed-as-offset, table range) and no longer in the working tree</td>
+<td>Ratio fixed at <code>60 / 20 / 20</code>. Leftover rule B (largest fractional part, tie train → validation → test) was drafted by the TA but not presented to the learner, so it was not signed. Empty set must error. §1.1 queue item closed after a numeric drill (LR-0003); two wording defects named. Test order changed: hand cases before the test (<code>../NOTES.md</code>). <code>models_random.rs</code> reviewed (dead file, seed-as-offset, table range) and no longer in the working tree</td>
 <td>Compute the four cases</td>
 </tr>
 <tr>
