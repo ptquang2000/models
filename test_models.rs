@@ -70,8 +70,15 @@ fn test_load_numbers() {
             .sum(),
         18.
     );
-    assert_eq!(
-        debug_load_numbers(&mut memory, "./data/numbers_empty\0").is_none(),
-        true
-    );
+    assert!(debug_load_numbers(&mut memory, "./data/numbers_empty\0").is_none());
+}
+
+#[test]
+fn test_split_sizes() {
+    assert_eq!(split_sizes(10, 0.6, 0.2).unwrap(), (6, 2, 2));
+    assert_eq!(split_sizes(11, 0.6, 0.2).unwrap(), (7, 2, 2));
+    assert_eq!(split_sizes(8, 0.6, 0.2).unwrap(), (5, 2, 1));
+    assert_eq!(split_sizes(4, 0.6, 0.2).unwrap(), (2, 1, 1));
+    assert_eq!(split_sizes(10, 0.36, 0.36).unwrap(), (4, 3, 3));
+    assert!(split_sizes(3, 0.6, 0.2).is_none());
 }

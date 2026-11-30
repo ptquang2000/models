@@ -62,10 +62,8 @@ elapsed is not a progress metric.</p>
 <li>Model: Phase 0 lab harness (Rust, hand-rolled <code>Mat</code>)</li>
 <li>Reading: ISL §2.2, <em>Assessing Model Accuracy</em> (stop at the Python lab)</li>
 <li>Prerequisite: programming diagnostic (see <code>../study/0000-lab-harness.md</code>)</li>
-<li>Next action: write the acceptance test from the four cases
-  (<code>(6,2,2)</code>, <code>(7,2,2)</code>, <code>(5,2,1)</code>, <code>(2,1,0)</code>, with
-  <code>n = 3</code> as the error case), then the sizes code</li>
-<li>Last session: 2026-11-30 (§1.1 re-say closed, LR-0005; win32 rerun green)</li>
+<li>Next action: build the full split (seed, shuffle, index sets), then the scaler, then MSE</li>
+<li>Last session: 2026-12-01 (split sizes verified, 4 tests green)</li>
 </ul>
 <h2>Prerequisite: programming</h2>
 <p>Programming is a prerequisite. The path tests it once, before element 0. A failure adds a
@@ -109,7 +107,7 @@ repair unit from <em>The Rust Programming Language</em>, chapters 3–4, 8, and 
 <td><code>models.rs</code></td>
 <td>—</td>
 <td>—</td>
-<td><code>Mat</code> (arena, row-major) + <code>test_mat</code> done 2026-11-23; split, scaler, metrics pending. Gradient checker moved to build 2 (no gradient exists yet)</td>
+<td><code>Mat</code> (arena, row-major) + <code>test_mat</code> done 2026-11-23; <code>split_sizes</code> verified 2026-12-01; split, scaler, metrics pending. Gradient checker moved to build 2 (no gradient exists yet)</td>
 </tr>
 <tr>
 <td>1</td>
@@ -731,6 +729,13 @@ step 1.</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>2026-12-01</td>
+<td>harness</td>
+<td>Element 0 sizes code</td>
+<td><code>split_sizes</code> written and verified. The four contract cases pass. Review found a blocker: the sort moved the counts, so the tuple was in fraction order. Fixed: the counts stay in train/validation/test order and the sort carries indices, stable on ties. <code>n = 4</code> gives <code>(2,1,1)</code> and the tie case <code>n = 10</code> at 36/36/28 gives <code>(4,3,3)</code>. 4 tests green</td>
+<td>Build the full split (seed, shuffle, index sets)</td>
+</tr>
 <tr>
 <td>2026-11-30</td>
 <td>harness</td>

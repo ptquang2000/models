@@ -96,6 +96,47 @@ pub fn mean(xs: &[f64]) -> Option<f64> {
     Some(result)
 }
 
+pub fn split_sizes(
+    n: usize,
+    train_share: f64,
+    validation_share: f64,
+) -> Option<(usize, usize, usize)> {
+    let train = n as f64 * train_share;
+    let validation = n as f64 * validation_share;
+    let test = n as f64 * (1. - train_share - validation_share);
+    let mut row_counts =
+        [train.floor(), validation.floor(), test.floor()].map(|share| share as usize);
+    let mut fractions = [
+        (train.fract(), 0),
+        (validation.fract(), 1),
+        (test.fract(), 2),
+    ];
+    let mut remainder = n - row_counts[0] - row_counts[1] - row_counts[2];
+
+    for frac_index_0 in 0..fractions.len() {
+        for frac_index_1 in 0..fractions.len() - frac_index_0 - 1 {
+            if fractions[frac_index_1].0 < fractions[frac_index_1 + 1].0 {
+                let temp = fractions[frac_index_1];
+                fractions[frac_index_1] = fractions[frac_index_1 + 1];
+                fractions[frac_index_1 + 1] = temp;
+            }
+        }
+    }
+    for frac_index in 0..fractions.len() {
+        if remainder == 0 {
+            break;
+        }
+        remainder -= 1;
+        row_counts[fractions[frac_index].1] += 1;
+    }
+
+    if row_counts.iter().all(|&share| share != 0) {
+        Some((row_counts[0], row_counts[1], row_counts[2]))
+    } else {
+        None
+    }
+}
+
 type DebugPlatformReadEntireFile = fn(&str) -> Option<(core::ptr::NonNull<()>, usize)>;
 type DebugPlatformFreeFileMemory = fn(core::ptr::NonNull<()>, usize);
 pub struct PlatformMemory {
