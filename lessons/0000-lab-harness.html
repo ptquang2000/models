@@ -30,6 +30,28 @@
 
 <p>Fit on train. Measure on validation. Touch the test set once, for the final number.</p>
 
+<h2>The split</h2>
+
+<p>Split the row indices, not the rows. The index set is <code>0..n</code>. A split is a partition of that set into train, validation, and test.</p>
+
+<p>One index set serves <code>X</code> and <code>y</code>. The rows stay in place. The split is a permutation of positions, not a copy of data.</p>
+
+<p>The sizes come from rule B. For <code>n = 5</code> at 60/20/20, the sizes are <code>3, 1, 1</code>.</p>
+
+<p>The order is random but reproducible. Shuffle the indices with a seeded PRNG, then cut:</p>
+
+<pre><code>indices = [0, 1, ..., n-1]
+shuffle(indices, seed)
+train      = indices[0 .. t]
+validation = indices[t .. t+v]
+test       = indices[t+v .. n]</code></pre>
+
+<p>Example, <code>n = 5</code>, sizes <code>3, 1, 1</code>. Suppose the seeded shuffle gives <code>[4, 0, 3, 1, 2]</code>. Train is <code>[4, 0, 3]</code>, validation is <code>[1]</code>, test is <code>[2]</code>.</p>
+
+<p>The seed is the only source of randomness. The same seed and <code>n</code> give the same index order. The three sets are disjoint, and their union is <code>0..n</code>.</p>
+
+<p class="small muted">Source: ISL §2.2.1, printed p. 28. Seeded shuffle: <a href="https://docs.rs/rand/latest/rand/trait.SeedableRng.html">rand::SeedableRng</a> and <a href="https://docs.rs/rand/latest/rand/seq/trait.SliceRandom.html">rand::seq::SliceRandom</a>.</p>
+
 <h2>The scaler</h2>
 
 <p>The scaler works per column. <code>X</code> is <code>n × d</code>, so <code>μ</code> and <code>σ</code> are vectors of length <code>d</code>.</p>
@@ -59,6 +81,6 @@
 <p>Ask your TA to test the mechanism on a 3-point example. A new point can have a large error even when the training error is zero.</p>
 
 <hr>
-<p class="small muted">Write the reference card next, then the acceptance test. <a href="../reference/curriculum.html">Back to the path</a>.</p>
+<p class="small muted">Next: build the full split, then the scaler and MSE. <a href="../reference/curriculum.html">Back to the path</a>.</p>
 </body>
 </html>

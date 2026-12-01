@@ -36,6 +36,10 @@ what it is for.
 - [The Rust Programming Language](https://doc.rust-lang.org/book/)
   The language reference. Use for: the programming prerequisite repair unit, chapters 3–4,
   8, and 11 only. The learner is strong. Read only the gap.
+- [rand crate docs](https://docs.rs/rand/latest/rand/)
+  Seeded PRNGs and `shuffle`. Use for: the reproducible split. `seed_from_u64` sets the
+  seed; `SliceRandom::shuffle` permutes in place. `StdRng` and `SmallRng` do not promise
+  cross-version reproducibility; pin the version or use a named algorithm.
 
 ### Linear algebra
 

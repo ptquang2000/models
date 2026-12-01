@@ -62,8 +62,8 @@ elapsed is not a progress metric.</p>
 <li>Model: Phase 0 lab harness (Rust, hand-rolled <code>Mat</code>)</li>
 <li>Reading: ISL §2.2, <em>Assessing Model Accuracy</em> (stop at the Python lab)</li>
 <li>Prerequisite: programming diagnostic (see <code>../study/0000-lab-harness.md</code>)</li>
-<li>Next action: build the full split (seed, shuffle, index sets), then the scaler, then MSE</li>
-<li>Last session: 2026-12-01 (split sizes verified, 4 tests green)</li>
+<li>Next action: build the scaler (fit on train only), then MSE</li>
+<li>Last session: 2026-12-01 (split verified: permutation, disjoint blocks, coverage, reproducibility; 4 tests green)</li>
 </ul>
 <h2>Prerequisite: programming</h2>
 <p>Programming is a prerequisite. The path tests it once, before element 0. A failure adds a
@@ -107,7 +107,7 @@ repair unit from <em>The Rust Programming Language</em>, chapters 3–4, 8, and 
 <td><code>models.rs</code></td>
 <td>—</td>
 <td>—</td>
-<td><code>Mat</code> (arena, row-major) + <code>test_mat</code> done 2026-11-23; <code>split_sizes</code> verified 2026-12-01; split, scaler, metrics pending. Gradient checker moved to build 2 (no gradient exists yet)</td>
+<td><code>Mat</code> (arena, row-major) + <code>test_mat</code> done 2026-11-23; <code>split_sizes</code> verified 2026-12-01; split shuffle fixed, invariants open; scaler, metrics pending. Gradient checker moved to build 2 (no gradient exists yet)</td>
 </tr>
 <tr>
 <td>1</td>
@@ -732,9 +732,9 @@ step 1.</p>
 <tr>
 <td>2026-12-01</td>
 <td>harness</td>
-<td>Element 0 sizes code</td>
-<td><code>split_sizes</code> written and verified. The four contract cases pass. Review found a blocker: the sort moved the counts, so the tuple was in fraction order. Fixed: the counts stay in train/validation/test order and the sort carries indices, stable on ties. <code>n = 4</code> gives <code>(2,1,1)</code> and the tie case <code>n = 10</code> at 36/36/28 gives <code>(4,3,3)</code>. 4 tests green</td>
-<td>Build the full split (seed, shuffle, index sets)</td>
+<td>Element 0 sizes and full split</td>
+<td><code>split_sizes</code> verified (four contract cases, <code>n = 4</code>, tie case at 36/36/28). <code>SplitSet</code> and <code>split</code> written; shuffle range fixed to <code>value % (index + 1)</code>; modulo bias accepted (NOTES, 2026-12-01). Tape committed as <code>data/numbers_random</code> (<code>7c5cc0e</code>). <code>debug_platform_initialize_platform_memory</code> added, so tests no longer use a fixed 256-element buffer. <code>SplitSet</code> holds <code>indices</code> plus the three counts; the accessors return <code>&amp;[usize]</code>, so no aliasing. <code>test_split</code> checks distinctness, range, block disjointness, coverage, and reproducibility. 4 tests green. The six size cases moved into <code>test_split</code>, so the arithmetic check now depends on the tape file</td>
+<td>Restore <code>test_split_sizes</code> as its own test, then the scaler and MSE</td>
 </tr>
 <tr>
 <td>2026-11-30</td>

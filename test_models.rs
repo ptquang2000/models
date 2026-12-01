@@ -2,14 +2,9 @@ use *;
 
 #[test]
 fn test_mat() {
-    let mut buffer = [0.; 256];
-    let mut arena = MemoryArena {
-        base: buffer.as_ptr() as _,
-        size: buffer.len() * core::mem::size_of_val(&buffer[0]),
-        used: 0,
-    };
+    let mut memory = debug_platform_initialize_platform_memory();
 
-    let mat = unsafe { Mat::new(&mut arena, 2, 3).as_mut() };
+    let mat = unsafe { Mat::new(&mut memory.numbers_arena, 2, 3).as_mut() };
     mat.set(0, 0, 1.);
     mat.set(0, 1, 2.);
     mat.set(0, 2, 3.);
@@ -35,17 +30,8 @@ fn test_mean() {
 
 #[test]
 fn test_load_numbers() {
-    let mut buffer = [0.; 256];
-    let mut numbers_arena = MemoryArena {
-        base: buffer.as_ptr() as _,
-        size: buffer.len() * core::mem::size_of_val(&buffer[0]),
-        used: 0,
-    };
-    let mut memory = PlatformMemory {
-        read_entire_file_stub: Some(debug_platform_read_entire_file),
-        free_file_memory_stub: Some(debug_platform_free_file_memory),
-        numbers_arena,
-    };
+    let mut memory = debug_platform_initialize_platform_memory();
+
     assert_eq!(
         debug_load_numbers(&mut memory, "./data/numbers_frac\0")
             .unwrap()
@@ -74,11 +60,44 @@ fn test_load_numbers() {
 }
 
 #[test]
-fn test_split_sizes() {
+fn test_split() {
+    let mut memory = debug_platform_initialize_platform_memory();
+
     assert_eq!(split_sizes(10, 0.6, 0.2).unwrap(), (6, 2, 2));
     assert_eq!(split_sizes(11, 0.6, 0.2).unwrap(), (7, 2, 2));
     assert_eq!(split_sizes(8, 0.6, 0.2).unwrap(), (5, 2, 1));
     assert_eq!(split_sizes(4, 0.6, 0.2).unwrap(), (2, 1, 1));
     assert_eq!(split_sizes(10, 0.36, 0.36).unwrap(), (4, 3, 3));
     assert!(split_sizes(3, 0.6, 0.2).is_none());
+
+    let (t, v, te) = split_sizes(5, 0.6, 0.2).unwrap();
+    let n = t + v + te;
+    let actual_0 = split(&mut memory, "./data/numbers_random\0", t, v, te).unwrap();
+    let actual_1 = split(&mut memory, "./data/numbers_random\0", t, v, te).unwrap();
+    assert_eq!(actual_0.indices(), actual_1.indices());
+    let indices_0 = actual_0.indices();
+    let actual_train = actual_0.train();
+    let actual_validation = actual_0.validation();
+    let actual_test = actual_0.test();
+    assert!(!indices_0
+        .iter()
+        .enumerate()
+        .any(|(i, item)| indices_0[i + 1..].contains(item)));
+    assert!(actual_train.iter().all(|&i| i < n));
+    assert!(actual_validation.iter().all(|&i| i < n));
+    assert!(actual_test.iter().all(|&i| i < n));
+    assert!(!actual_train
+        .iter()
+        .any(|i| actual_validation.contains(i) || actual_test.contains(i)));
+    assert!(!actual_validation
+        .iter()
+        .any(|i| actual_train.contains(i) || actual_test.contains(i)));
+    assert!(!actual_test
+        .iter()
+        .any(|i| actual_train.contains(i) || actual_validation.contains(i)));
+    assert!((0..5).all(|x| actual_train
+        .iter()
+        .chain(actual_validation.iter())
+        .chain(actual_test.iter())
+        .any(|&y| y == x)));
 }

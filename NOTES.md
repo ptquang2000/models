@@ -49,6 +49,9 @@ Scratchpad for preferences, decisions, and open questions. Not a progress log �
 | 2026-11-27 | Test input paths are relative, and the test binary runs from the repo root | Learner's call. Consequence: the same binary fails from `build/`; the failure message must name the path |
 | 2026-11-28 | Retrieval items pin the exact material (section + problem number, or page range), and the ask quotes the recorded item | The check-in on 2026-11-28 added a definition and a "why" that are not in §1.1 problem 1. The section-status gate did not catch content drift. The ask was withdrawn as `void` |
 | 2026-11-28 | Split leftover rule B: largest fractional part, tie train → validation → test | Learner's choice after the A/B comparison at `n = 7`. Supersedes the unsigned TA draft of 2026-11-25 |
+| 2026-12-01 | The split shuffle accepts modulo bias: `value % (index + 1)` over a 101-value tape | Learner's call. The bias is under 1% per draw at the smallest range, and the split only needs to be repeatable, not uniform. Rejection sampling stays an option if a larger tape changes the claim |
+| 2026-12-01 | `mmap` failure stays unchecked in `debug_platform_initialize_platform_memory` | Learner's call: the helper is debug-only code, so a failed `mmap` is a loud crash in development, not a silent wrong result. The check becomes required before the release path calls this helper |
+| 2026-12-01 | The six split-size cases stay inside `test_split` | Learner's call. The tape is tracked, so a fresh clone has the file. Consequence: the size cases report no result when the binary runs from a directory other than the repo root |
 
 ## Baseline
 

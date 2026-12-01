@@ -1,3 +1,5 @@
+use crate::debug_platform_free_file_memory;
+
 macro_rules! kilobytes {
     ($value:expr) => {
         $value * 1024
@@ -135,6 +137,76 @@ pub fn split_sizes(
     } else {
         None
     }
+}
+
+pub struct SplitSet {
+    index_count: usize,
+    indices: core::ptr::NonNull<usize>,
+    train_count: usize,
+    validation_count: usize,
+    test_count: usize,
+}
+
+impl SplitSet {
+    pub fn indices(&self) -> &[usize] {
+        unsafe { core::slice::from_raw_parts(self.indices.as_ptr(), self.index_count) }
+    }
+    pub fn train(&self) -> &[usize] {
+        let offset = self.indices.as_ptr();
+        let count = self.train_count;
+        unsafe { core::slice::from_raw_parts(offset, count) }
+    }
+    pub fn validation(&self) -> &[usize] {
+        let offset = self.indices.as_ptr().wrapping_add(self.train_count);
+        let count = self.validation_count;
+        unsafe { core::slice::from_raw_parts(offset, count) }
+    }
+    pub fn test(&self) -> &[usize] {
+        let offset = self
+            .indices
+            .as_ptr()
+            .wrapping_add(self.train_count + self.validation_count);
+        let count = self.test_count;
+        unsafe { core::slice::from_raw_parts(offset, count) }
+    }
+}
+
+pub fn split(
+    memory: &mut PlatformMemory,
+    filename: &str,
+    train_count: usize,
+    validation_count: usize,
+    test_count: usize,
+) -> Option<SplitSet> {
+    let n = train_count + validation_count + test_count;
+    if let Some(random_numbers) = debug_load_numbers(memory, filename) {
+        let indices = push_array!(&mut memory.numbers_arena, n, usize);
+        let indices = unsafe { core::slice::from_raw_parts_mut(indices, n) };
+        for (index, i) in indices.iter_mut().enumerate() {
+            *i = index;
+        }
+
+        let randoms = unsafe {
+            core::slice::from_raw_parts_mut(random_numbers.numbers.as_ptr(), random_numbers.count)
+        };
+        for index in (1..indices.len()).rev() {
+            let random_index = randoms[index % randoms.len()].trunc() as usize % (index + 1);
+
+            let temp = indices[index];
+            indices[index] = indices[random_index];
+            indices[random_index] = temp;
+        }
+
+        return Some(SplitSet {
+            index_count: n,
+            indices: core::ptr::NonNull::new(indices.as_mut_ptr()).unwrap(),
+            train_count: train_count,
+            validation_count: validation_count,
+            test_count: test_count,
+        });
+    }
+
+    None
 }
 
 type DebugPlatformReadEntireFile = fn(&str) -> Option<(core::ptr::NonNull<()>, usize)>;

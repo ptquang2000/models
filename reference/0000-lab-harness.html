@@ -12,6 +12,8 @@
 <h1>Lab harness</h1>
 <h2>Definition</h2>
 <p>A split divides the observation indices into train, validation, and test sets. A scaler maps each feature to zero mean and unit variance. MSE is the average squared error.</p>
+<h2>Split</h2>
+<p>Split the indices <code>0..n</code>, not the rows. Shuffle with the seed, then cut by the sizes: train, validation, test. The same seed and <code>n</code> give the same sets. The sets are disjoint and cover <code>0..n</code>.</p>
 <h2>Formula</h2>
 <p><code>z = (x − μ_train) / σ_train</code>. <code>MSE = (1/n) Σ (yᵢ − ŷᵢ)²</code>.</p>
 <h2>Size rule</h2>
