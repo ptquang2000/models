@@ -54,6 +54,7 @@ Scratchpad for preferences, decisions, and open questions. Not a progress log â€
 | 2026-12-03 | The workspace follows the step loop: headlights, hand cases, usage code first, direct code, then compress. An element file is a heading plus a step log, not a specification | Learner's request. Consequence: no signature, helper, derivation, or reference card is written ahead of the step that needs it. The pre-written ones for elements 1â€“13 were removed; git history has them. The rule is `AGENTS.md`, *The loop* |
 | 2026-12-03 | `AGENTS.md` is agent-neutral and self-contained | Learner's request. Any tool or model can run a session from the repo files alone. `docs/teach/` is no longer a dependency |
 | 2026-12-01 | The six split-size cases stay inside `test_split` | Learner's call. The tape is tracked, so a fresh clone has the file. Consequence: the size cases report no result when the binary runs from a directory other than the repo root |
+| 2026-12-04 | Answers to gate, retrieval, and hand-case questions are written in Typst, one file per question in `answers/`, named `YYYY-MM-DD-<item>.typ` | Learner's call: equations are hard to type as plain text, and images are not readable by every tool or model. Consequence: the TA creates the file at ask time with the recorded question and an empty answer; the learner fills it; the agent grades the source text, so no agent needs Typst. Rendering is optional and the PDF is ignored by git. No file is created ahead of its question |
 
 ## Baseline
 

@@ -388,6 +388,7 @@ Each fact has one home. Other files point to it; they do not restate it.
 | Math sections, tiers, assigned problems | `reference/math-map.html` |
 | One element: headlights, signed choices, step log, gate | `study/{ID}-{slug}.md` |
 | The learner's decisions and preferences | `NOTES.md` |
+| The learner's written answers: gates, retrieval, hand cases | `answers/YYYY-MM-DD-{item}.typ` (rule: `NOTES.md`, 2026-12-04) |
 | Insights that change what to teach next | `learning-records/` |
 | The teaching for one idea (made when the element starts) | `lessons/{ID}-{slug}.html` |
 | The compressed form (made after the explain-back) | `reference/{ID}-{slug}.html` |

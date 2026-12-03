@@ -76,7 +76,8 @@ Error, or `z = 0` for that column?
 **Next step:** the scaler. `fit` reads the train rows only and yields `μ` and `σ` per
 column; `transform` applies them without recomputing.
 **Hand cases:** not yet computed. One 3-row, 2-column train block and one held-out row, by
-hand, plus the constant-column case under the choice signed above.
+hand, plus the constant-column case under the choice signed above. Answer file:
+`../answers/2026-12-04-0000-scaler-hand-cases.typ`.
 **Usage code:** not yet written. The learner writes the test call site first.
 **Cost:** to state before the code (rows × columns, one pass for `fit`, one for
 `transform`).
