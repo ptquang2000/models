@@ -54,16 +54,18 @@ elapsed is not a progress metric.</p>
 </tr>
 </tbody>
 </table>
-<p>A model is <strong>done</strong> only at <code>verified</code> + <code>explained</code>. Coverage is not progress.</p>
+<p>A model is <strong>done</strong> only at <code>verified</code> + <code>explained</code>. Coverage is not progress. The ladder is
+defined in <code>../AGENTS.md</code>; this table is a reading aid.</p>
 <h2>Current focus</h2>
-<p><em>Set 2026-11-26.</em></p>
+<p><em>Set 2026-11-26. Headlights added 2026-12-03.</em></p>
 <ul>
 <li>Path: mission core, element 0 of 7 (<code>../study/0000-lab-harness.md</code>)</li>
-<li>Model: Phase 0 lab harness (Rust, hand-rolled <code>Mat</code>)</li>
-<li>Reading: ISL §2.2, <em>Assessing Model Accuracy</em> (stop at the Python lab)</li>
-<li>Prerequisite: programming diagnostic (see <code>../study/0000-lab-harness.md</code>)</li>
-<li>Next action: build the scaler (fit on train only), then MSE</li>
-<li>Last session: 2026-12-01 (split verified: permutation, disjoint blocks, coverage, reproducibility; 4 tests green)</li>
+<li>Destination: a split, a scaler fit on train only, and MSE each match hand fixtures to 1e-12, and a deliberately leaky scaler test fails</li>
+<li>Next step: the scaler. First sign the constant-column choice (<code>σ = 0</code>: error, or <code>z = 0</code>), then hand cases, then the test call site, then the code</li>
+<li>After that, toward the gate: MSE, the leak test, the explain-back</li>
+<li>Reading: ISL §2.2, <em>Assessing Model Accuracy</em> — read, confirmed 2026-11-28</li>
+<li>Prerequisite: programming diagnostic — passed 2026-11-27</li>
+<li>Last session: 2026-12-03 (workspace rewrite only; no new evidence). Last evidence: 2026-12-01, split verified; 4 tests green, re-run 2026-12-03</li>
 </ul>
 <h2>Prerequisite: programming</h2>
 <p>Programming is a prerequisite. The path tests it once, before element 0. A failure adds a
@@ -107,7 +109,7 @@ repair unit from <em>The Rust Programming Language</em>, chapters 3–4, 8, and 
 <td><code>models.rs</code></td>
 <td>—</td>
 <td>—</td>
-<td><code>Mat</code> (arena, row-major) + <code>test_mat</code> done 2026-11-23; <code>split_sizes</code> verified 2026-12-01; split shuffle fixed, invariants open; scaler, metrics pending. Gradient checker moved to build 2 (no gradient exists yet)</td>
+<td><code>Mat</code> (arena, row-major) + <code>test_mat</code> done 2026-11-23; <code>split_sizes</code> verified 2026-12-01; <code>split</code> verified 2026-12-01 (distinct, in range, disjoint, coverage, reproducible); scaler, MSE, leak test pending. Gradient checker moved to build 2 (no gradient exists yet)</td>
 </tr>
 <tr>
 <td>1</td>
@@ -729,6 +731,13 @@ step 1.</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>2026-12-03</td>
+<td>process</td>
+<td>Workspace rewritten around the step loop; charter made agent-neutral</td>
+<td>No status moved. <code>../AGENTS.md</code> now holds the loop (headlights, hand cases, usage code first, direct code, compress), the real layout (core <code>models.rs</code>, one platform file per OS, <code>rustc</code> build), and the rules for an agent that cannot run, read, or edit. Element files hold a heading and a step log; the pre-written derivations, cards, and predicted signatures for elements 1–13 were removed. Element 0 keeps its signed choices and its five observed steps. 4 tests green on Linux, re-run today. The 2026-12-01 "restore <code>test_split_sizes</code>" next action is dropped: the learner chose to keep the six cases in <code>test_split</code> (<code>../NOTES.md</code>, 2026-12-01)</td>
+<td>Sign the constant-column choice, then the scaler hand cases</td>
+</tr>
 <tr>
 <td>2026-12-01</td>
 <td>harness</td>

@@ -51,6 +51,8 @@ Scratchpad for preferences, decisions, and open questions. Not a progress log �
 | 2026-11-28 | Split leftover rule B: largest fractional part, tie train → validation → test | Learner's choice after the A/B comparison at `n = 7`. Supersedes the unsigned TA draft of 2026-11-25 |
 | 2026-12-01 | The split shuffle accepts modulo bias: `value % (index + 1)` over a 101-value tape | Learner's call. The bias is under 1% per draw at the smallest range, and the split only needs to be repeatable, not uniform. Rejection sampling stays an option if a larger tape changes the claim |
 | 2026-12-01 | `mmap` failure stays unchecked in `debug_platform_initialize_platform_memory` | Learner's call: the helper is debug-only code, so a failed `mmap` is a loud crash in development, not a silent wrong result. The check becomes required before the release path calls this helper |
+| 2026-12-03 | The workspace follows the step loop: headlights, hand cases, usage code first, direct code, then compress. An element file is a heading plus a step log, not a specification | Learner's request. Consequence: no signature, helper, derivation, or reference card is written ahead of the step that needs it. The pre-written ones for elements 1–13 were removed; git history has them. The rule is `AGENTS.md`, *The loop* |
+| 2026-12-03 | `AGENTS.md` is agent-neutral and self-contained | Learner's request. Any tool or model can run a session from the repo files alone. `docs/teach/` is no longer a dependency |
 | 2026-12-01 | The six split-size cases stay inside `test_split` | Learner's call. The tape is tracked, so a fresh clone has the file. Consequence: the size cases report no result when the binary runs from a directory other than the repo root |
 
 ## Baseline
@@ -70,8 +72,7 @@ _Recorded 2026-11-17, first session._
 
 ## Working conventions
 
-- One model per module; one `fit`/`predict` surface; explicit hyperparameters.
-- Experiments print the seed and the command to reproduce them.
-- Scratch binaries for exploration; `src/` for anything that must run again.
+- Layout, build commands, and the core / platform split: `AGENTS.md`, *Repo layout and build*.
+- Experiments print the seed (or name the number tape) and the command to reproduce them.
 - When the human asks "show me", mark the item `demo` in `reference/progress.html`; it must be redone
   from a blank file to count.

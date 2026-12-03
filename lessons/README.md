@@ -6,7 +6,7 @@ The learner writes the code.
 ## When to create a lesson
 
 Create the lesson when the element starts. Do not create lessons ahead of the path. The
-study element is the contract. The lesson is the teaching.
+study element is the heading and the record. The lesson is the teaching.
 
 ## File name
 

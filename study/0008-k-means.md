@@ -1,15 +1,16 @@
 # 0008 — k-means
 
 **Status:** `todo`
+**Destination:** inertia never increases, and the code recovers three well-separated blobs.
 **Primary source:** ISL §12.4.1, stop at §12.4.2
 **Prerequisite:** element 0. Distance and mean. Checkpoint C4.
 
-## 1. Why this element exists
+## Why
 
 This is the first unsupervised model. It groups points without labels. It has no gradient
 and no likelihood. It minimizes a distance objective by alternating two steps.
 
-## 2. Diagnostic
+## Diagnostic
 
 The diagnostic tests the prerequisite, not the new concept.
 
@@ -17,70 +18,60 @@ The diagnostic tests the prerequisite, not the new concept.
   the mean of `(1,1)`, `(3,5)`, and `(5,0)`. State why the mean is the point that minimizes
   the sum of squared distances.
 - **Pass:** the distance and the mean are correct, and the mean is named as the minimizer.
-- **Fail:** add a prerequisite unit on distance and mean from `../reference/math-map.html` track A, §1.2.
+- **Fail:** add a prerequisite unit on distance and mean from math map track A, §1.2.
 
-## 3. Concept lesson
+## Idea
 
 - **Idea:** k-means minimizes the sum of squared distances from each point to its assigned
-  centroid. Assignment and centroid update each decrease the objective. The pair of steps
-  reaches a local minimum.
-- **Numeric example:** six points on a line, `k = 2`. Start with centroids at 0 and 10.
-  Compute one assignment step and one update step by hand.
-- **Notation:** `C₁, …, Cₖ` are the clusters. `μⱼ` is the centroid of `Cⱼ`.
-  `J = Σⱼ Σ_{x ∈ Cⱼ} ‖x − μⱼ‖²`.
-- **Source section:** ISL §12.4.1.
-
-## 4. Theory
-
-The learner derives this.
-
-- **Objective:** minimize `J`.
+  centroid. It alternates an assignment step and a centroid update.
+- **Numeric example to do by hand:** six points on a line, `k = 2`. Start with centroids at
+  0 and 10. Compute one assignment step and one update step.
+- **Objective:** minimize `J = Σⱼ Σ_{x ∈ Cⱼ} ‖x − μⱼ‖²`, where `μⱼ` is the centroid of
+  cluster `Cⱼ`.
 - **Assumption:** the clusters are roughly spherical and have similar size. The features are
   scaled.
-- **Derivation:** the assignment step minimizes `J` for fixed centroids. The update step sets
-  each centroid to the mean of its cluster. Both steps cannot increase `J`. The sequence is
-  finite, so it terminates.
 - **Failure mode:** a bad initialization gives a bad local minimum. An empty cluster has no
   mean. The result depends on the scale of the features.
+- **Derivation:** the learner argues why neither step can increase `J`, and why the
+  algorithm terminates.
 
-## 5. Reference card
+## Gate
 
-- **Definition:** k-means partitions points into `k` clusters and represents each cluster by
-  its mean.
-- **Formula:** `J = Σⱼ Σ_{x ∈ Cⱼ} ‖x − μⱼ‖²`. `μⱼ = mean(Cⱼ)`.
-- **Failure mode:** local minima, empty clusters, unscaled features.
-
-## 6. Build contract
-
-- **Input:** `X` (`n × d`), `k`, seed, number of restarts.
-- **Output:** labels (`n × 1`), centroids (`k × d`), inertia history.
-- **Shapes:** one label per row. One centroid per cluster.
-- **Error cases:** `k > n` must return an error. An empty cluster must be handled explicitly.
-- **No ML library:** the distance, the assignment, the update, and the initialization are
-  hand-written.
-
-## 7. Acceptance test
-
-- **Invariants:** inertia does not increase at any iteration. Two restarts on the same seed
+- **Invariants:** inertia does not increase at any iteration. Two runs on the same seed
   agree exactly.
-- **Oracle or closed form:** recovers three well-separated blobs with adjusted Rand index >
-  0.99.
-- **Degenerate cases:** duplicate points. `k = 1`. `k = n`. An empty cluster.
+- **Oracle or closed form:** the hand-computed 6-point example matches. Three well-separated
+  blobs are recovered with adjusted Rand index > 0.99.
+- **Degenerate cases:** duplicate points. `k = 1`. `k = n`. `k > n` (error). An empty
+  cluster, handled by a stated rule.
 - **Tolerance:** exact agreement for the same seed. 0.99 for the blob check.
 
-## 8. Explain-back
+## Explain-back
 
 - **Question:** Which objective does k-means minimize, and why does Lloyd's algorithm never
   increase it?
 - **Pass:** the answer names the objective and gives the two-step argument.
 
-## 9. Sources
+## Signed choices
 
-- **Primary:** ISL §12.4.1.
-- **Math:** `../reference/math-map.html` track C, checkpoint C4.
-- **Oracle:** hand-computed 6-point example. Optional reference implementation in tests only.
+| Date | Choice | Consequence |
+| --- | --- | --- |
+| — | — | — |
 
-## 10. Gap log
+## Steps
+
+Not started. The first step, its hand cases, and its usage code are written when the element
+starts. No signature exists yet: the learner's call site decides it.
+
+| # | Step | Check that proved it | Date |
+| --- | --- | --- | --- |
+| — | — | — | — |
+
+## Compressed
+
+Filled after the gate, by the learner: reference card, glossary terms, code pulled out and
+its two callers.
+
+## Gap log
 
 | Date | Gap | Unit added | Status |
 | --- | --- | --- | --- |

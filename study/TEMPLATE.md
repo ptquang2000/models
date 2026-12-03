@@ -1,14 +1,15 @@
 # {ID} — {Element}
 
 **Status:** `todo`
-**Primary source:** {Book, section, pages}
-**Prerequisite:** {Element IDs and math track}
+**Destination:** {the gate in one sentence, observable by running something}
+**Primary source:** {book, section, pages, stop at}
+**Prerequisite:** {element IDs and math track}
 
-## 1. Why this element exists
+## Why
 
-One paragraph. The problem it solves. The model it builds. The mission link.
+One paragraph. The problem it solves. The mission link.
 
-## 2. Diagnostic
+## Diagnostic
 
 One closed-book question. It tests the prerequisite, not the new concept.
 
@@ -16,63 +17,64 @@ One closed-book question. It tests the prerequisite, not the new concept.
 - **Pass:**
 - **Fail:** add a prerequisite unit. Name the missing fundamental.
 
-## 3. Concept lesson
+## Idea
 
-One idea. Start with a 2D or 3D picture and a tiny numeric example. Then notation.
+One idea. A picture and a tiny numeric example first, then notation. No formula the learner
+is asked to derive.
 
 - **Idea:**
-- **Numeric example:**
-- **Notation:**
-- **Source section:**
-
-## 4. Theory
-
-The learner derives this. The TA does not write the derivation.
-
+- **Numeric example to do by hand:**
 - **Objective:**
 - **Assumption:**
-- **Derivation:**
 - **Failure mode:**
 
-## 5. Reference card
+## Gate
 
-The compressed form. It becomes `../reference/{ID}-{slug}.html` after the explain-back.
-
-- **Definition:**
-- **Formula:**
-- **Failure mode:**
-
-## 6. Build contract
-
-- **Input:**
-- **Output:**
-- **Shapes:**
-- **Error cases:**
-- **No ML library:**
-
-## 7. Acceptance test
-
-Write this before the code. It pins observable behavior.
+What must be observed for the element to count. Tolerances are stated before the run.
 
 - **Invariants:**
 - **Oracle or closed form:**
 - **Degenerate cases:**
 - **Tolerance:**
 
-## 8. Explain-back
+## Explain-back
 
-One question. Answer without notes.
+One question. Answered without notes, after the gate.
 
 - **Question:**
 - **Pass:**
 
-## 9. Sources
+## Signed choices
 
-- **Primary:**
-- **Math:**
-- **Oracle:**
+Free choices the tests enforce. The learner signs each one.
 
-## 10. Gap log
+| Date | Choice | Consequence |
+| --- | --- | --- |
+| — | — | — |
+
+## Steps
+
+Empty until the element starts. One row per observed step. Only the next step is written
+ahead.
+
+**Next step:** {the smallest observable piece}
+**Hand cases:** {computed on paper by the learner}
+**Usage code:** {the call site, written by the learner before the function exists}
+**Cost:** {expected count, if the step loops over data}
+
+| # | Step | Check that proved it | Date |
+| --- | --- | --- | --- |
+| — | — | — | — |
+
+## Compressed
+
+Filled after the gate, by the learner.
+
+- **Reference card:** `../reference/{ID}-{slug}.html`
+- **Glossary terms:**
+- **Code pulled out, and its two callers:**
+
+## Gap log
 
 | Date | Gap | Unit added | Status |
 | --- | --- | --- | --- |

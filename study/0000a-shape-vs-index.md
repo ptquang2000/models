@@ -59,4 +59,4 @@ original shape question for a 3×2 matrix.
 
 | Date | Gap | Unit added | Status |
 | --- | --- | --- | --- |
-| 2026-11-27 | Extent confused with index; `m.len()` answered as `i` | This unit | `reading` |
+| 2026-11-27 | Extent confused with index; `m.len()` answered as `i` | This unit | `verified` 2026-11-27, LR-0004 |
