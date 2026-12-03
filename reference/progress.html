@@ -65,7 +65,7 @@ defined in <code>../AGENTS.md</code>; this table is a reading aid.</p>
 <li>After that, toward the gate: MSE, the leak test, the explain-back</li>
 <li>Reading: ISL §2.2, <em>Assessing Model Accuracy</em> — read, confirmed 2026-11-28</li>
 <li>Prerequisite: programming diagnostic — passed 2026-11-27</li>
-<li>Last session: 2026-12-03 (workspace rewrite only; no new evidence). Last evidence: 2026-12-01, split verified; 4 tests green, re-run 2026-12-03</li>
+<li>Last session: 2026-12-04 (check-in; gap 0000b opened 2026-12-03 and verified 2026-12-04). Last evidence: 2026-12-01, split verified; 4 tests green, re-run 2026-12-03</li>
 </ul>
 <h2>Prerequisite: programming</h2>
 <p>Programming is a prerequisite. The path tests it once, before element 0. A failure adds a
@@ -258,6 +258,13 @@ optional depth. Their explain-backs are still required.</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>2026-12-03</td>
+<td>Matrix built from its columns is read as diagonal. §1.3 problem 1 answered with rows <code>(1,0,0)</code>, <code>(0,1,0)</code>, <code>(0,0,0)</code>; same picture as 2026-12-01 (<code>b₁ = 3s₁</code>)</td>
+<td><a href="../study/0000b-matrix-from-columns.md">0000b — matrix from columns</a></td>
+<td>Strang §1.3, pp. 22–23</td>
+<td>verified 2026-12-04, LR-0006</td>
+</tr>
 <tr>
 <td>2026-11-27</td>
 <td>Extent confused with index. `m.len()` answered as `i`; `m[0].len()` as `j`</td>
@@ -696,9 +703,9 @@ step 1.</p>
 <td>§1.3 problem 1: compute the three dot products (row of <code>S</code>)·<code>x</code>, and name the entry of <code>b</code> each one produces.</td>
 <td>§1.3</td>
 <td>§1.3 problem 1, printed p. 29</td>
-<td>2026-12-01</td>
-<td>2026-12-02</td>
-<td>pass, first try, on a 3×2 numeric case (<code>3·1 + 4·(−1) = −1</code>, entry 2). The narrow claim only: the entry. Took two asks on 2026-11-23 and 2026-11-24, one now. <strong>2026-12-01: fail.</strong> Answered <code>b₁ = 3s₁</code>, <code>b₂ = 4s₂</code>, <code>b₃ = 5s₃</code>, so the column <code>s₁</code> was read as one number. That answer holds only for a diagonal <code>S</code>. Also wrote the product as row·row, <code>(3 4 5)(s₁ s₂ s₃)</code>, which is not defined. Drill open: 3×3 <code>S</code> with every column nonzero in row 2, x = (3,4,5). Back one interval. <strong>2026-12-01 drill: pass.</strong> b = (7,8,9) from the column sum and from the three dot products; <code>b₂ ≠ 4·s₂₂</code> stated with <code>s₂₂ = 0</code>. The recorded p1 item stays <code>fail</code>; re-ask 2026-12-02 from the book</td>
+<td>2026-12-04</td>
+<td>2026-12-07</td>
+<td>pass, first try, on a 3×2 numeric case (<code>3·1 + 4·(−1) = −1</code>, entry 2). The narrow claim only: the entry. Took two asks on 2026-11-23 and 2026-11-24, one now. <strong>2026-12-01: fail.</strong> Answered <code>b₁ = 3s₁</code>, <code>b₂ = 4s₂</code>, <code>b₃ = 5s₃</code>, so the column <code>s₁</code> was read as one number. That answer holds only for a diagonal <code>S</code>. Also wrote the product as row·row, <code>(3 4 5)(s₁ s₂ s₃)</code>, which is not defined. Drill open: 3×3 <code>S</code> with every column nonzero in row 2, x = (3,4,5). Back one interval. <strong>2026-12-01 drill: pass.</strong> b = (7,8,9) from the column sum and from the three dot products; <code>b₂ ≠ 4·s₂₂</code> stated with <code>s₂₂ = 0</code>. The recorded p1 item stays <code>fail</code>; re-ask 2026-12-02 from the book <strong>2026-12-03: fail.</strong> Dotted <code>x</code> with <code>(1,0,0)</code>, <code>(0,1,0)</code>, <code>(0,0,0)</code> and wrote 3, 4, 5; the third line sums to 0, not 5. <code>S</code> was not written as a grid. Same diagonal picture twice, so gap unit 0000b was added; re-ask after its gate <strong>2026-12-04:</strong> asked again by a session that had not seen the 2026-12-03 row. Answer correct: rows <code>(1,0,0)</code>, <code>(1,1,0)</code>, <code>(1,1,1)</code>, products 3, 7, 12. The learner reports the 2026-12-03 answer was a misread of the input. Not recorded as a pass: one day after the fail, same numbers. The 0000b gate, on an unseen matrix, decides. <strong>2026-12-04: pass</strong>, after the 0000b gate passed first try: grid rows <code>(2,1,0)</code>, <code>(1,3,2)</code>, <code>(0,1,4)</code> from columns <code>(2,1,0)</code>, <code>(1,3,1)</code>, <code>(0,2,4)</code>; <code>Ax = (4,13,14)</code> by rows and by columns, x = (1,2,3)</td>
 </tr>
 <tr>
 <td>Why does the column picture produce the same <code>b</code>?</td>
@@ -731,6 +738,20 @@ step 1.</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>2026-12-04</td>
+<td>check-in</td>
+<td>§1.3 problem 1 asked twice; gap 0000b file</td>
+<td>A second session asked the gated item before it saw the 2026-12-03 fail. Answer correct (3, 7, 12, rows written out); held until the gate. <code>../study/0000b-matrix-from-columns.md</code> was named in the tracker but missing; written today, source pages checked against the PDF. 0000b gate passed first try on an unseen, non-symmetric matrix: grid rows <code>(2,1,0)</code>, <code>(1,3,2)</code>, <code>(0,1,4)</code> from columns <code>(2,1,0)</code>, <code>(1,3,1)</code>, <code>(0,2,4)</code>; <code>Ax = (4,13,14)</code> by rows and by columns, x = (1,2,3). Gap closed, queue item back to pass, LR-0006. 4 tests green on Linux</td>
+<td>Sign the constant-column choice, then the scaler hand cases</td>
+</tr>
+<tr>
+<td>2026-12-03</td>
+<td>check-in</td>
+<td>§1.3 problem 1 retrieval</td>
+<td>Fail. Rows of <code>S</code> taken as <code>(1,0,0)</code>, <code>(0,1,0)</code>, <code>(0,0,0)</code>. Second time the matrix is read as diagonal, so gap unit 0000b was added (source: Strang §1.3 pp. 22–23). 4 tests green on Linux before the ask</td>
+<td>0000b diagnostic, then sign the constant-column choice</td>
+</tr>
 <tr>
 <td>2026-12-03</td>
 <td>process</td>

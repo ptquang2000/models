@@ -117,3 +117,4 @@ Repeated meaning seen in review, as questions for the learner, not tasks:
 | Date | Gap | Unit added | Status |
 | --- | --- | --- | --- |
 | 2026-11-27 | Extent confused with index (`m.len()` answered as `i`) | `0000a-shape-vs-index.md` | `verified` 2026-11-27 |
+| 2026-12-03 | Matrix built from its columns read as diagonal (§1.3 problem 1, twice) | `0000b-matrix-from-columns.md` | `verified` 2026-12-04 |
