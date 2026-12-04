@@ -1,0 +1,121 @@
+# Progress
+
+What I have proven so far, and nothing else. Every line here was observed: a test that ran,
+or an answer that was checked. Written 2026-12-04, when the teaching workspace was removed
+for a rewrite. The removed files are in git history up to commit `fc1dbfe`.
+
+## Where I am
+
+- **Linear algebra:** started from zero on 2026-11-17. I have finished Strang chapter 1
+  (§1.1–1.3) and nothing after it.
+- **Machine learning reading:** ISL §2.2, *Assessing Model Accuracy* (ISLP 2023, printed
+  pp. 27–39). Read, confirmed 2026-11-28.
+- **Statistics:** none studied. Mean is known as an average (I wrote `mean`). Standard
+  deviation, variance, and the symbols `μ`, `σ`, `z` were first shown to me on 2026-12-04 and
+  are not yet practised or checked.
+- **Coding:** strong. Rust, no ML crate.
+- **Build in progress:** the lab harness (split, scaler, MSE). The split is done. The scaler
+  is next and has not started: no hand case, no test, no code.
+
+## Code that works
+
+Checked 2026-12-04 on Linux: `sh build.sh`, then `./build/test_linux_models.rs` from the
+repo root. 4 tests pass (`test_mat`, `test_mean`, `test_load_numbers`, `test_split`).
+
+| # | Step | Check that proved it | Date |
+| --- | --- | --- | --- |
+| 1 | `Mat` over the arena, row-major | `test_mat`: set/get on 2×3, shape; a transposed stride fails it | 2026-11-23 |
+| 2 | `mean` returns `Option` | `test_mean`: 4 cases, empty slice is `None` | 2026-11-27 |
+| 3 | Numbers from a file through the platform stub | `test_load_numbers`: hand sums 30, −10, 7, 18; an empty file is rejected | 2026-11-27 |
+| 4 | `split_sizes`, rule B | `(10)→(6,2,2)`, `(11)→(7,2,2)`, `(8)→(5,2,1)`, `(4)→(2,1,1)`, tie `10 @ 36/36/28 → (4,3,3)`, `(3)→None` | 2026-12-01 |
+| 5 | `split`: tape-driven shuffle, then three cuts | `test_split`, `n = 5`: distinct, in range, blocks disjoint, coverage, same result twice | 2026-12-01 |
+
+Layout: `models.rs` is the core and calls no OS API. `linux_models.rs`, `osx_models.rs`,
+`win32_models.rs` are the platform layers and include the core. `test_models.rs` compiles
+through the platform file. Fixtures are in `data/`. Win32 was last run on 2026-11-30 with
+3 tests green, before `test_split` existed.
+
+## Choices I signed
+
+The code and tests depend on these.
+
+| Date | Choice | Consequence |
+| --- | --- | --- |
+| 2026-11-17 | I write every model and derive every formula. The assistant teaches and reviews | No implementation is written for me |
+| 2026-11-23 | Hand-rolled `Mat` over an mmap arena (`NonNull<f64>`, row-major) | I own storage and indexing |
+| 2026-11-23 | Build of record is `rustc` through the build script. `Cargo.toml` and `build.rs` only feed the editor | `cargo test` is not the check. Build and check are separate commands |
+| 2026-11-23 | Oracle: fixtures computed by hand. No reference crate | The oracle is visible in the test |
+| 2026-11-23 | Input checks use `debug_assert!` | Active at `-C opt-level=0`, compiled out above it |
+| 2026-11-23 | OS failure handling lives in the platform layer | Model code assumes valid memory |
+| 2026-11-25 | Split shares are 60 / 20 / 20. An empty set is an error | `split_sizes` returns `None` at `n = 3` |
+| 2026-11-25 | Hand cases first, then the test | A test comes from cases on paper, never from the code's output |
+| 2026-11-27 | Tests compile through the platform build; input paths are relative | The test binary runs from the repo root only |
+| 2026-11-28 | **Size rule B.** Each set gets `floor(share × n)` rows. Leftover rows go one at a time to the set with the largest fractional part of `share × n`. Tie order: train → validation → test. At most one leftover row per set | — |
+| 2026-12-01 | The shuffle accepts modulo bias: `value % (index + 1)` over the 101-value tape `data/numbers_random` | Repeatable, not uniform |
+| 2026-12-01 | `mmap` failure stays unchecked in `debug_platform_initialize_platform_memory` | Debug-only. A check is required before a release path calls it |
+| 2026-12-01 | The six size cases stay inside `test_split` | They report nothing when the binary runs outside the repo root |
+| 2026-12-04 | Written answers go in Typst source files | The assistant grades the source text, not the PDF |
+
+**Not signed yet** (both belong to the scaler): what a column that is constant on train does
+(`σ = 0`: error, or `z = 0`), and the divisor of `σ` (`N − 1` or `n`).
+
+## Math I have done
+
+Strang, *Introduction to Linear Algebra*, 5th ed.
+
+| § | Topic | Problems done | Date | What the record shows |
+| --- | --- | --- | --- | --- |
+| 1.1 | Vectors and linear combinations | 1, 19, 25 | 2026-11-20 | Correct after prompting. I drop conditions from the question |
+| 1.2 | Lengths and dot products | 1, 2, 3, 8, 12 | 2026-11-21 | Correct. A vector at a given angle took 3 attempts |
+| 1.3 | Matrices and `Ax = b` | 1, 4, 6 | 2026-11-23 | Done. First attempt built `S` from rows, which is `Sᵀx` |
+
+None of the three has had its explain-back.
+
+## Questions answered from memory
+
+| Material | Last asked | Result |
+| --- | --- | --- |
+| §1.1 problem 1(a)–(c), p. 8: line, plane, or all of R³ | 2026-11-28 | pass |
+| §1.1 pp. 5–6: why `cu + dv` fills a plane or a line | 2026-11-30 | pass, after a contrasting pair of examples |
+| §1.2 problem 3, p. 19: vectors at 0°, 90°, 180° to `w`, with the dot products | 2026-11-30 | pass, twice |
+| §1.3 problem 1, p. 29: the three dot products (row of `S`)·`x` | 2026-12-04 | pass, after fails on 2026-12-01 and 2026-12-03 |
+| ISL §2.2, p. 27: why estimate performance on unseen data | 2026-11-24 | pass, after a 2-point line example |
+
+## Gaps found and closed
+
+| Date | Gap | How it closed |
+| --- | --- | --- |
+| 2026-11-27 | An extent confused with an index (`m.len()` answered as `i`) | Same day. `m.len()` is the row count, `m[0].len()` the column count, `m[2][1]` is row 2 column 1 |
+| 2026-12-03 | A matrix given by its columns read as diagonal (§1.3 problem 1, twice) | 2026-12-04, on an unseen matrix: columns `(2,1,0)`, `(1,3,1)`, `(0,2,4)` → grid rows `(2,1,0)`, `(1,3,2)`, `(0,1,4)`; `Ax = (4,13,14)` for `x = (1,2,3)`, by rows and by columns, first try |
+
+## What has landed, and how
+
+1. **Rows and columns are my fragile point, not the arithmetic** (2026-11-23, 2026-11-27,
+   2026-12-04). I get a matrix right when I write the grid first and say what each axis
+   means. I get it wrong when I multiply straight from a list of columns.
+2. **Training error is fixed by the setup** (2026-11-24). A line through any two points has
+   training MSE 0. `f̂` comes from the training rows; test rows only supply `(x₀, y₀)`.
+3. **A span is decided by a relation, not a count** (2026-11-25, 2026-11-30). Two vectors
+   span a line when one is a multiple of the other, and a plane otherwise.
+4. **Numbers first.** A definition has not landed for me on its own once. A small computed
+   case has, every time, and two contrasting cases work better than one.
+5. **I check by assertion.** I have written "it matches `b`" without computing it. A
+   substituted number is the fix.
+
+## Terms I can use correctly
+
+- **Linear combination:** a sum of scalar multiples of vectors, `cu + dv`.
+- **Column picture:** reading `Ax = b` as `b = x₁a₁ + ⋯ + xₙaₙ`, a combination of the columns
+  of `A`. The row picture, `(row i)·x = bᵢ`, gives the same `b`.
+- **Dependent columns:** some nonzero combination of them is zero, so one lies in the span of
+  the others.
+- **Training set:** the observations a model is allowed to fit on.
+- **Test set:** observations held back from fitting, used only to measure.
+- **Test MSE:** the average squared prediction error over test observations, with `f̂` fixed
+  beforehand.
+
+## Goal
+
+Implement linear regression, logistic regression, k-means, and naive Bayes from a blank
+file, without an ML library, and take one dataset end to end. Learn only the math each model
+needs, at the depth it needs. No deadline. No GPU. Deep learning is out of scope.

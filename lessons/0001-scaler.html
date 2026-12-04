@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The scaler: mean, spread, standardizing</title>
+<style>
+  :root { --bg:#fbfaf7; --fg:#1d1d1b; --dim:#66645e; --line:#d9d6cd; --box:#f1eee6;
+          --ok:#1f7a3d; --okbg:#e2f3e6; --no:#a8321f; --nobg:#f8e3de; --acc:#2a4d8f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#191a1c; --fg:#e6e4de; --dim:#9a978f; --line:#3a3b3e; --box:#232528;
+            --ok:#6fcf8a; --okbg:#1d3324; --no:#ee8672; --nobg:#3a211c; --acc:#8fb1ee; }
+  }
+  body { background:var(--bg); color:var(--fg); font:17px/1.6 Georgia, "Times New Roman", serif;
+         max-width:44rem; margin:0 auto; padding:2rem 1.2rem 6rem; }
+  h1 { font-size:1.7rem; line-height:1.25; margin:0 0 .3rem; }
+  h2 { font-size:1.25rem; margin:3rem 0 .6rem; padding-top:1rem; border-top:1px solid var(--line); }
+  h3 { font-size:1rem; margin:1.6rem 0 .4rem; }
+  p, li { margin:.6rem 0; }
+  .dim { color:var(--dim); }
+  code, .n, input, table { font-family: ui-monospace, "DejaVu Sans Mono", Menlo, monospace; font-size:.9em; }
+  table { border-collapse:collapse; margin:.8rem 0; }
+  th, td { border:1px solid var(--line); padding:.25rem .7rem; text-align:right; }
+  th { font-weight:normal; color:var(--dim); }
+  td.l, th.l { text-align:left; }
+  .box { background:var(--box); border-left:3px solid var(--acc); padding:.6rem 1rem; margin:1rem 0; }
+  .do { border:1px solid var(--line); border-radius:6px; padding:.4rem 1rem .7rem; margin:1.2rem 0; }
+  .do > b:first-child { color:var(--acc); font-family:sans-serif; font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; }
+  input.q { width:5.2rem; padding:.15rem .35rem; border:1px solid var(--dim); border-radius:4px;
+            background:var(--bg); color:var(--fg); text-align:right; }
+  input.q.ok { border-color:var(--ok); background:var(--okbg); }
+  input.q.no { border-color:var(--no); background:var(--nobg); }
+  details { margin:.5rem 0; }
+  summary { cursor:pointer; color:var(--acc); }
+  #score { position:fixed; right:1rem; bottom:1rem; background:var(--box); border:1px solid var(--line);
+           border-radius:6px; padding:.3rem .7rem; font:.85rem sans-serif; }
+  .def { font-style:italic; }
+</style>
+</head>
+<body>
+
+<h1>The scaler: mean, spread, standardizing</h1>
+<p class="dim">Lab harness, step after the split. One page. Nothing outside it is required.</p>
+
+<p><b>Why this step:</b> your goal is to write linear regression, logistic regression, k-means
+and naive Bayes from a blank file. Three of the four misbehave on columns in different units,
+so every one of them will be fed through the scaler you build here.</p>
+
+<p>At the end of this page you can compute, by hand, what your scaler must output for a small
+table of numbers, and you have signed the two choices the code depends on. Then you write the
+hand cases, then the test, then the code.</p>
+
+<p><b>What this page assumes:</b> arithmetic and a calculator with a square root; the length of a
+vector, <span class="n">‖v‖ = √(v·v)</span> (Strang §1.2); training set, test set and MSE
+(ISL §2.2); and that you already wrote <code>mean</code>. Nothing else. If a word stops you and
+the page did not explain it first, the page is wrong: tell me the word. Ask me anything else that is unclear, at any point; that is
+what I am here for.</p>
+
+<p><b>How the boxes work:</b> work on paper, type the number, the box turns green or red. Round
+to 2 decimals or more; a fraction such as <span class="n">26/3</span> is accepted. The page
+never shows the number. Red means: recompute, do not guess. Your entries are kept if you
+reload.</p>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>1. The problem: the answer changes with the unit</h2>
+
+<p>Three houses. Each row is one house; each column is one measurement.</p>
+<table>
+  <tr><th></th><th>area (m²)</th><th>rooms</th></tr>
+  <tr><th class="l">house a</th><td>50</td><td>1</td></tr>
+  <tr><th class="l">house b</th><td>52</td><td>4</td></tr>
+  <tr><th class="l">house c</th><td>60</td><td>1</td></tr>
+</table>
+<p>Question: which house is most like house a? A model answers this with a distance: the length
+of the difference of two rows. From a to b the difference is
+<span class="n">(52 − 50, 4 − 1) = (2, 3)</span>.</p>
+
+<div class="do"><b>Do</b>
+<p>Length of <span class="n">(2, 3)</span>, the distance a→b: <input class="q" data-a="3.6056"><br>
+Distance a→c, difference <span class="n">(10, 0)</span>: <input class="q" data-a="10"></p>
+</div>
+
+<p>So b is the nearer house. Now write the <em>same houses</em> with area in hundreds of m².
+Nothing about the houses changed.</p>
+<table>
+  <tr><th></th><th>area (100 m²)</th><th>rooms</th></tr>
+  <tr><th class="l">house a</th><td>0.50</td><td>1</td></tr>
+  <tr><th class="l">house b</th><td>0.52</td><td>4</td></tr>
+  <tr><th class="l">house c</th><td>0.60</td><td>1</td></tr>
+</table>
+<div class="do"><b>Do</b>
+<p>Distance a→b now, difference <span class="n">(0.02, 3)</span>: <input class="q" data-a="3.0001"><br>
+Distance a→c now, difference <span class="n">(0.10, 0)</span>: <input class="q" data-a="0.1" data-tol="0.001"></p>
+</div>
+
+<p>Now c is the nearer house. The answer flipped because a unit changed. The column with the
+bigger numbers decides everything, and "bigger numbers" is an accident of the unit.</p>
+
+<p>The fix: rewrite every column in a unit that belongs to the column itself. For each value
+ask: <em>how far is it from the middle of its column, counted in the column's own typical
+distance from the middle?</em> That needs two numbers per column: a middle, and a typical
+distance from the middle. Sections 2 and 3 build them. The thing that computes them and
+rewrites the columns is called a <b>scaler</b>.</p>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>2. The middle: the mean</h2>
+
+<p>You have this already. The mean of a column is its sum divided by how many values it has.
+For <span class="n">3, 4, 5</span>: <span class="n">(3 + 4 + 5) / 3 = 4</span>.</p>
+
+<p>The usual symbol is <span class="n">μ</span>, the Greek letter m, said "mu". When you read
+<span class="n">μ</span>, read "the mean of this column".</p>
+
+<div class="do"><b>Do</b>
+<p>Column P is <span class="n">2, 4, 5, 6, 8</span>. You will use it for the rest of the page.<br>
+<span class="n">μ</span> of P: <input class="q" data-a="5"></p>
+</div>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>3. The typical distance from the middle: standard deviation</h2>
+
+<h3>Two columns, same mean</h3>
+<table>
+  <tr><th class="l">column A</th><td>3</td><td>4</td><td>5</td></tr>
+  <tr><th class="l">column B</th><td>1</td><td>4</td><td>7</td></tr>
+</table>
+<p>Both have mean 4. B is wider. We want one number per column that says how wide. Build it in
+four moves.</p>
+
+<p><b>Move 1. Subtract the mean from each value.</b> The result is called the
+<b>deviation</b> of that value: how far it is from the mean, with a sign.</p>
+<table>
+  <tr><th></th><th colspan="3">values</th><th colspan="3">deviations (value − 4)</th></tr>
+  <tr><th class="l">A</th><td>3</td><td>4</td><td>5</td><td>−1</td><td>0</td><td>1</td></tr>
+  <tr><th class="l">B</th><td>1</td><td>4</td><td>7</td><td>−3</td><td>0</td><td>3</td></tr>
+</table>
+
+<p>First idea: average the deviations. It fails. A: <span class="n">(−1 + 0 + 1)/3 = 0</span>.
+B: <span class="n">(−3 + 0 + 3)/3 = 0</span>. The same number for a narrow and a wide column.</p>
+
+<div class="do"><b>Do</b>
+<p>The five deviations of P (<span class="n">2, 4, 5, 6, 8</span>, mean from section 2):
+<input class="q" data-a="-3"> <input class="q" data-a="-1"> <input class="q" data-a="0">
+<input class="q" data-a="1"> <input class="q" data-a="3"><br>
+Their sum: <input class="q" data-a="0"></p>
+<details><summary>Is that sum an accident of P? Decide, then open.</summary>
+<p>No. Deviations always sum to zero. The sum of the deviations is (sum of the values) −
+(count × mean), and count × mean <em>is</em> the sum of the values. The negatives cancel the
+positives exactly, for every column. Keep this: it is a free check on your arithmetic, and it
+comes back in section 7.</p></details>
+</div>
+
+<p><b>Move 2. Square each deviation.</b> This removes the sign, so nothing cancels.</p>
+<table>
+  <tr><th></th><th colspan="3">deviations</th><th colspan="3">squared</th><th>sum of squares</th></tr>
+  <tr><th class="l">A</th><td>−1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>2</td></tr>
+  <tr><th class="l">B</th><td>−3</td><td>0</td><td>3</td><td>9</td><td>0</td><td>9</td><td>18</td></tr>
+</table>
+
+<p><b>Move 3. Divide by the count</b>, to get a per-value figure that does not grow just because
+the column is longer. A: <span class="n">2/3 = 0.667</span>. B: <span class="n">18/3 = 6</span>.
+This number is called the <b>variance</b>: the average squared deviation.</p>
+
+<p><b>Move 4. Take the square root.</b> The variance is in squared units (m² squared, rooms
+squared). The root brings it back to the unit of the column.
+A: <span class="n">√0.667 = 0.816</span>. B: <span class="n">√6 = 2.449</span>. This number is
+the <b>standard deviation</b>.</p>
+
+<p>Read the result against the columns. B's values sit 3 from the mean (and one sits on it);
+its standard deviation is 2.45. A's sit 1 away; its standard deviation is 0.82. B is three
+times as wide as A and its standard deviation is three times as big. That is the number we
+wanted: a typical distance from the mean.</p>
+
+<p>The symbol is <span class="n">σ</span>, the Greek letter s, said "sigma". The variance is
+written <span class="n">σ²</span>, because it is the standard deviation squared.</p>
+
+<div class="do"><b>Do</b>
+<p>For P, using your deviations:<br>
+sum of squared deviations: <input class="q" data-a="20"><br>
+variance <span class="n">σ²</span> (divide by the count): <input class="q" data-a="4"><br>
+standard deviation <span class="n">σ</span>: <input class="q" data-a="2"></p>
+</div>
+
+<div class="box">
+<p><b>You have met both halves of this before.</b></p>
+<p>Put the deviations in a vector <span class="n">d</span>. For B, <span class="n">d = (−3, 0, 3)</span>.
+The sum of squares is <span class="n">d·d = ‖d‖²</span>, so
+<span class="n">σ = ‖d‖ / √n</span>: the length of the deviation vector, shared out over
+<span class="n">n</span> values. (Strang §1.2.)</p>
+<p>And the variance is an MSE. Predict the mean for every row: the errors are the deviations,
+and the mean squared error is <span class="n">σ²</span>. (ISL §2.2.)</p>
+</div>
+
+<h3>The same thing in symbols</h3>
+<p>A column has <span class="n">n</span> values <span class="n">x₁, x₂, …, xₙ</span>.
+<span class="n">Σ</span> means "add up over all the values", as in the MSE formula.</p>
+<table>
+  <tr><td class="l">mean</td><td class="l">μ = (1/n) Σ xᵢ</td></tr>
+  <tr><td class="l">deviation of xᵢ</td><td class="l">xᵢ − μ</td></tr>
+  <tr><td class="l">variance</td><td class="l">σ² = (1/n) Σ (xᵢ − μ)²</td></tr>
+  <tr><td class="l">standard deviation</td><td class="l">σ = √σ²</td></tr>
+</table>
+<p class="dim">Section 7 comes back to the <span class="n">1/n</span>. Some books divide by
+<span class="n">n − 1</span>. Until then this page divides by <span class="n">n</span>.</p>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>4. Standardizing: rewriting a value in its column's own unit</h2>
+
+<p>Now answer the question from section 1 for one value: how far from the middle, counted in
+typical distances? Subtract the mean, then divide by the standard deviation.</p>
+
+<p>Column B, <span class="n">μ = 4</span>, <span class="n">σ = 2.449</span>:</p>
+<table>
+  <tr><th class="l">value</th><td>1</td><td>4</td><td>7</td></tr>
+  <tr><th class="l">value − μ</th><td>−3</td><td>0</td><td>3</td></tr>
+  <tr><th class="l">(value − μ) / σ</th><td>−1.225</td><td>0</td><td>1.225</td></tr>
+</table>
+<p>The new number is called the <b>standardized value</b>, or <b>z-score</b>, written
+<span class="n">z</span>:</p>
+<p class="n">z = (x − μ) / σ</p>
+<p>Read <span class="n">z = 1.225</span> as "1.225 standard deviations above the mean".
+<span class="n">z = 0</span> is "exactly at the mean". A negative <span class="n">z</span> is
+below the mean. Doing this to every value of a column is called <b>standardizing</b> the
+column.</p>
+
+<div class="do"><b>Do</b>
+<p>Standardize P (<span class="n">2, 4, 5, 6, 8</span>) with your <span class="n">μ</span> and
+<span class="n">σ</span>:
+<input class="q" data-a="-1.5"> <input class="q" data-a="-0.5"> <input class="q" data-a="0">
+<input class="q" data-a="0.5"> <input class="q" data-a="1.5"></p>
+<p>Now treat those five z-scores as a new column.<br>
+Its mean: <input class="q" data-a="0"> &nbsp; Its standard deviation: <input class="q" data-a="1"></p>
+<details><summary>Will every standardized column give those two numbers? Decide, then open.</summary>
+<p>Yes. Subtracting <span class="n">μ</span> moves the mean to 0. Dividing by
+<span class="n">σ</span> divides every deviation by <span class="n">σ</span>, so the new standard
+deviation is <span class="n">σ/σ = 1</span>. Mean 0 and standard deviation 1 on the column you
+computed <span class="n">μ</span> and <span class="n">σ</span> from: two checks you can put in a
+test without knowing the data.</p></details>
+</div>
+
+<div class="do"><b>Do</b>
+<p>Column Q is P in a different unit, every value times 100:
+<span class="n">200, 400, 500, 600, 800</span>.<br>
+<span class="n">μ</span> of Q: <input class="q" data-a="500"> &nbsp;
+<span class="n">σ</span> of Q: <input class="q" data-a="200"> &nbsp;
+<span class="n">z</span> of the value 800: <input class="q" data-a="1.5"></p>
+<p>Compare with the <span class="n">z</span> of 8 in P. The unit is gone. That is what section 1
+asked for.</p>
+</div>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>5. A table: one μ and one σ per column</h2>
+
+<p>Write the grid first and say what each axis means. Rows are observations (students).
+Columns are measurements.</p>
+<table>
+  <tr><th></th><th>column 0: hours</th><th>column 1: score</th></tr>
+  <tr><th class="l">row 0</th><td>1</td><td>50</td></tr>
+  <tr><th class="l">row 1</th><td>3</td><td>70</td></tr>
+  <tr><th class="l">row 2</th><td>5</td><td>90</td></tr>
+</table>
+<p>A mean down column 0 is an average of hours: it means something. A mean across row 0,
+<span class="n">(1 + 50)/2 = 25.5</span>, averages an hour with a score: it means nothing. The
+scaler always works <em>down a column</em>, one column at a time, and never mixes columns.</p>
+
+<div class="do"><b>Do</b>
+<p>This table has shape <span class="n">(3, 2)</span>. How many means does the scaler compute
+for it? <input class="q" data-a="2"><br>
+<span class="n">μ</span> of column 1: <input class="q" data-a="70"> &nbsp;
+<span class="n">σ</span> of column 1: <input class="q" data-a="16.33"><br>
+<span class="n">μ</span> of column 0: <input class="q" data-a="3"> &nbsp;
+<span class="n">σ</span> of column 0: <input class="q" data-a="1.633"><br>
+<span class="n">z</span> of the entry at row 2, column 1: <input class="q" data-a="1.2247"><br>
+<span class="n">z</span> of the entry at row 2, column 0: <input class="q" data-a="1.2247"></p>
+</div>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>6. Fit, then transform. Where the numbers come from</h2>
+
+<p>The scaler does two separate jobs, with two names you will see everywhere:</p>
+<ul>
+  <li><b>fit</b>: look at some rows and compute <span class="n">μ</span> and
+      <span class="n">σ</span> for each column. The output is those numbers, kept.</li>
+  <li><b>transform</b>: take any rows and replace each value by
+      <span class="n">(x − μ)/σ</span>, using the kept numbers. It computes no new
+      <span class="n">μ</span> or <span class="n">σ</span>.</li>
+</ul>
+
+<p>Which rows does fit look at? From ISL §2.2 you have: the model comes from the training rows,
+and test rows are held back so that the test error is honest. The scaler's
+<span class="n">μ</span> and <span class="n">σ</span> are part of the model. So:</p>
+<p><b>Fit on the training rows only. Transform the training, validation and test rows with the
+training <span class="n">μ</span> and <span class="n">σ</span>.</b></p>
+
+<p>Numbers. The training column is P: <span class="n">2, 4, 5, 6, 8</span>, with your
+<span class="n">μ</span> and <span class="n">σ</span>. One test row has the value 11.</p>
+
+<div class="do"><b>Do</b>
+<p><span class="n">z</span> of the test value 11, with the training numbers:
+<input class="q" data-a="3"></p>
+<p>Now do it the wrong way: fit on all six values <span class="n">2, 4, 5, 6, 8, 11</span>.<br>
+<span class="n">μ</span>: <input class="q" data-a="6"> &nbsp;
+sum of squared deviations: <input class="q" data-a="50"> &nbsp;
+<span class="n">σ</span>: <input class="q" data-a="2.8868"><br>
+<span class="n">z</span> of 11 with these numbers: <input class="q" data-a="1.7321"></p>
+</div>
+
+<p>The honest answer says the test row is very unusual. The wrong way says it is mildly unusual,
+because the test value pulled the mean toward itself and widened the spread before it was
+measured. The test row changed the ruler it was then measured with. This is called a
+<b>leak</b>: information from held-back rows reaching something that was fitted. Your harness
+will have a test that catches it, and the two numbers you just computed are the kind of pair
+that test compares.</p>
+
+<details><summary>After an honest transform, is the mean of the test column 0? Decide, then open.</summary>
+<p>No, and it should not be. Mean 0 and standard deviation 1 hold only for the rows that were
+fitted on. A test column transformed with training numbers has whatever mean it has (here the
+single test value gives 3). If a test column comes out with mean exactly 0, suspect a leak.</p></details>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>7. First choice to sign: divide by n, or by n − 1</h2>
+
+<p>Move 3 divided the sum of squares by the count <span class="n">n</span>. Many books divide by
+<span class="n">n − 1</span> instead. Both are in use, both are called "standard deviation", and
+they give different numbers. Here is the difference, in numbers.</p>
+
+<h3>What dividing by n gets wrong</h3>
+<p>Suppose the whole world of values is column B: <span class="n">1, 4, 7</span>. Its variance,
+dividing by <span class="n">n</span>, is <span class="n">6</span> (section 3). Call that the
+true variance.</p>
+<p>Now suppose you never see the whole world. You only see 2 values drawn from it, and you
+compute a variance from those 2. There are 9 equally likely draws. For each: the mean of the
+pair, the sum of squared deviations from that mean, then that sum divided by
+<span class="n">n = 2</span> and by <span class="n">n − 1 = 1</span>.</p>
+<table>
+  <tr><th>draw</th><th>mean</th><th>sum of squares</th><th>÷ n</th><th>÷ (n − 1)</th></tr>
+  <tr><td>1, 1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+  <tr><td>4, 4</td><td>4</td><td>0</td><td>0</td><td>0</td></tr>
+  <tr><td>7, 7</td><td>7</td><td>0</td><td>0</td><td>0</td></tr>
+  <tr><td>1, 4</td><td>2.5</td><td>4.5</td><td>2.25</td><td>4.5</td></tr>
+  <tr><td>4, 1</td><td>2.5</td><td>4.5</td><td>2.25</td><td>4.5</td></tr>
+  <tr><td>4, 7</td><td>5.5</td><td>4.5</td><td>2.25</td><td>4.5</td></tr>
+  <tr><td>7, 4</td><td>5.5</td><td>4.5</td><td>2.25</td><td>4.5</td></tr>
+  <tr><td>1, 7</td><td>4</td><td>18</td><td>9</td><td>18</td></tr>
+  <tr><td>7, 1</td><td>4</td><td>18</td><td>9</td><td>18</td></tr>
+</table>
+<div class="do"><b>Do</b>
+<p>Average of the nine "÷ n" results: <input class="q" data-a="3"><br>
+Average of the nine "÷ (n − 1)" results: <input class="q" data-a="6"></p>
+</div>
+
+<p>Dividing by <span class="n">n</span> comes out too small on average: half the true 6.
+Dividing by <span class="n">n − 1</span> hits 6. The reason is in the table: each pair is
+measured from <em>its own</em> mean (2.5, 5.5, …), not from the true mean 4. A pair's own mean
+always sits in the middle of the pair, as close to its values as any point can be, so the
+deviations come out short. Dividing by the smaller number <span class="n">n − 1</span> makes up
+for it.</p>
+<p>Why <span class="n">n − 1</span> exactly, at the depth this step needs: the deviations sum to
+zero (section 3), so once you know <span class="n">n − 1</span> of them the last one is forced.
+Only <span class="n">n − 1</span> of them carry information.</p>
+
+<p>Two words you will meet for this. The whole world of values is the <b>population</b>. The
+values you actually hold are a <b>sample</b> from it. Dividing by <span class="n">n</span>
+describes the values you hold. Dividing by <span class="n">n − 1</span> estimates the population
+they came from.</p>
+
+<h3>What it changes for the scaler</h3>
+<div class="do"><b>Do</b>
+<p>P again (<span class="n">2, 4, 5, 6, 8</span>, sum of squares from section 3), dividing by
+<span class="n">n − 1</span>:<br>
+variance: <input class="q" data-a="5"> &nbsp;
+<span class="n">σ</span>: <input class="q" data-a="2.2361"> &nbsp;
+<span class="n">z</span> of the value 8: <input class="q" data-a="1.3416"></p>
+<p>One training row only, the column <span class="n">4</span>. Sum of squared deviations:
+<input class="q" data-a="0"></p>
+<details><summary>What is σ for that one-row column under each divisor? Decide, then open.</summary>
+<p>Dividing by <span class="n">n = 1</span>: <span class="n">0/1 = 0</span>, so
+<span class="n">σ = 0</span> and the column falls under section 8. Dividing by
+<span class="n">n − 1 = 0</span>: <span class="n">0/0</span>, which has no value. With
+<span class="n">n − 1</span>, fit needs at least 2 rows; with <span class="n">n</span>, at least
+1. Your split never gives a training set under 2 rows, but fit takes whatever slice it is
+handed.</p></details>
+</div>
+
+<table>
+  <tr><th></th><th class="l">divide by n</th><th class="l">divide by n − 1</th></tr>
+  <tr><td class="l">it says</td><td class="l">the spread of exactly these training rows</td>
+      <td class="l">an estimate of the spread where the rows came from</td></tr>
+  <tr><td class="l">P gives σ =</td><td class="l">2</td><td class="l">2.236</td></tr>
+  <tr><td class="l">sum of z² over the fitted column</td><td class="l">n</td><td class="l">n − 1</td></tr>
+  <tr><td class="l">fewest rows fit can accept</td><td class="l">1</td><td class="l">2</td></tr>
+  <tr><td class="l">who uses it</td><td class="l">ISLP formula (6.6); scikit-learn's scaler</td>
+      <td class="l">Strang §12.1; most statistics texts</td></tr>
+</table>
+<p>For the scaler's job, putting columns on a common footing, either works. The two differ by
+the same factor on every value of a column, <span class="n">√((n − 1)/n)</span>: 0.894 at
+<span class="n">n = 5</span>, 0.9995 at <span class="n">n = 1000</span>. What cannot happen is
+mixing them: the hand cases, the test and the code must use one divisor. The choice is yours.
+The third row of the table is the check that tells you which one a piece of code is really
+using.</p>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>8. Second choice to sign: a column that does not vary</h2>
+
+<p>Training column: <span class="n">5, 5, 5</span>.</p>
+<div class="do"><b>Do</b>
+<p><span class="n">μ</span>: <input class="q" data-a="5"> &nbsp;
+sum of squared deviations: <input class="q" data-a="0"> &nbsp;
+<span class="n">σ</span>: <input class="q" data-a="0"></p>
+</div>
+
+<p>Now standardize. Every training value gives <span class="n">(5 − 5)/0 = 0/0</span>. A test
+row with the value 7 gives <span class="n">(7 − 5)/0 = 2/0</span>. Neither is a number. In Rust,
+with <code>f64</code>, the first is <code>NaN</code> and the second is <code>inf</code>, and
+neither panics. A <code>NaN</code> then turns every sum, mean and MSE it touches into
+<code>NaN</code>. So "do nothing" is not one of the options: the scaler needs a rule for
+<span class="n">σ = 0</span>. This happens in real data: a column that is the same for every
+training row.</p>
+
+<table>
+  <tr><th></th><th class="l">rule: error</th><th class="l">rule: z = 0</th></tr>
+  <tr><td class="l">fit on 5, 5, 5</td><td class="l">reports failure, as <code>mean</code> does on
+      an empty slice and <code>split_sizes</code> at <span class="n">n = 3</span></td>
+      <td class="l">succeeds</td></tr>
+  <tr><td class="l">training values become</td><td class="l">nothing: there is no scaler</td>
+      <td class="l">0, 0, 0</td></tr>
+  <tr><td class="l">test value 7 becomes</td><td class="l">nothing</td>
+      <td class="l">0. The fact that it differs from 5 is dropped</td></tr>
+  <tr><td class="l">cost</td><td class="l">the caller must remove the column, or stop, before
+      anything else runs</td><td class="l">a dead column stays in the table and no one is told</td></tr>
+</table>
+<p class="dim">A third rule exists: treat <span class="n">σ = 0</span> as
+<span class="n">σ = 1</span>. Then training values become 0 and the test 7 becomes 2.
+scikit-learn does this. You do not have to consider it; it is here so the table is not hiding
+anything.</p>
+<p>The choice is yours. Whichever you sign, section 9 has a hand case that pins it down.</p>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>9. The hand cases for the code</h2>
+
+<p>These are your oracle. The page does not check them: a fixture comes from your paper, as you
+signed on 2026-11-25. Write them in <code>lessons/scaler.typ</code>, which has the blanks. Sign
+the two choices at the top of that file first, because the numbers depend on them.</p>
+
+<p>You can check yourself with what you proved above, by substituting numbers, not by looking:</p>
+<ul>
+  <li>the deviations of a column sum to 0;</li>
+  <li>the z-scores of a fitted column have mean 0;</li>
+  <li>the sum of their squares is <span class="n">n</span> or <span class="n">n − 1</span>,
+      whichever divisor you signed.</li>
+</ul>
+
+<ol>
+  <li><b>One column, fit and transform.</b> Training column <span class="n">1, 1, 5, 5</span>.
+      Write <span class="n">μ</span>, <span class="n">σ</span>, and the four
+      <span class="n">z</span>.</li>
+  <li><b>A second column.</b> Training column <span class="n">1, 1, 3, 5, 5</span>. Same
+      outputs. Under your divisor, one of cases 1 and 2 has a whole-number
+      <span class="n">σ</span> and the other does not. Say which, and what that means for how
+      your test compares two <code>f64</code>.</li>
+  <li><b>Transform rows that were not fitted on.</b> With the fit from case 1, the
+      <span class="n">z</span> of a validation value 3 and of a test value 8.</li>
+  <li><b>The leak pair.</b> The <span class="n">z</span> of that test value 8 if fit had been
+      run on all five values <span class="n">1, 1, 5, 5, 8</span>. Put it next to the answer
+      from case 3.</li>
+  <li><b>A table.</b> Training rows, shape <span class="n">(3, 2)</span>. Write the grid first.
+      Column 0 is <span class="n">10, 12, 14</span>. Column 1 is <span class="n">4, 1, 1</span>.
+      Write what fit keeps (how many numbers, which ones) and the transformed
+      <span class="n">(3, 2)</span> grid.</li>
+  <li><b>The constant column.</b> Training column <span class="n">5, 5, 5</span>, and a test
+      value 7. What fit returns and what transform returns, under your rule.</li>
+  <li><b>Too few rows.</b> What fit returns for the one-row column <span class="n">4</span>, and
+      for a column with no rows, under your divisor.</li>
+</ol>
+
+<p>Then, in your order of work: the test from these cases, and before the scaler itself, the
+call site as you would like it to read in <code>test_models.rs</code>. Bring the Typst file
+when the cases are written; the choices and the cases get checked there, and
+<code>PROGRESS.md</code> moves on that.</p>
+
+<h2>Sources</h2>
+<p class="dim">Cited so you can trust the page, not as reading. ISLP (2023) §4.7.6, printed
+p. 185: standardizing, fitted then applied. ISLP formula (6.6), p. 242: divides by
+<span class="n">n</span>; p. 186 notes both conventions. Strang, <i>Introduction to Linear
+Algebra</i>, 5th ed., §12.1, pp. 535–536: mean and sample variance, divides by
+<span class="n">N − 1</span>. That chapter is far ahead of where you are; nothing here needs
+it.</p>
+
+<div id="score"></div>
+
+<script>
+// Self-check only: each box holds the expected number. Nothing here computes a mean or a spread.
+(function () {
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('input.q'));
+  var score = document.getElementById('score');
+  var KEY = 'lesson-scaler-';
+  function parse(text) {
+    text = text.trim().replace(',', '.').replace('−', '-');
+    if (text === '') return null;
+    var parts = text.split('/');
+    var value = parts.length === 2 ? Number(parts[0]) / Number(parts[1]) : Number(text);
+    return isFinite(value) ? value : NaN;
+  }
+  function check(box) {
+    var value = parse(box.value);
+    var tol = Number(box.dataset.tol || 0.006);
+    box.classList.remove('ok', 'no');
+    if (value === null) return;
+    box.classList.add(Math.abs(value - Number(box.dataset.a)) <= tol ? 'ok' : 'no');
+  }
+  function total() {
+    var right = boxes.filter(function (b) { return b.classList.contains('ok'); }).length;
+    score.textContent = right + ' / ' + boxes.length + ' checked';
+  }
+  boxes.forEach(function (box, index) {
+    box.setAttribute('inputmode', 'decimal');
+    box.setAttribute('autocomplete', 'off');
+    try { box.value = localStorage.getItem(KEY + index) || ''; } catch (e) {}
+    check(box);
+    box.addEventListener('input', function () {
+      try { localStorage.setItem(KEY + index, box.value); } catch (e) {}
+      check(box); total();
+    });
+  });
+  total();
+})();
+</script>
+</body>
+</html>
