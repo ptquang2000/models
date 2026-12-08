@@ -3,6 +3,7 @@
 What I have proven so far, and nothing else. Every line here was observed: a test that ran,
 or an answer that was checked. Written 2026-12-04, when the teaching workspace was removed
 for a rewrite. The removed files are in git history up to commit `fc1dbfe`.
+Rules and sources for whoever teaches me are in `AGENTS.md`.
 
 ## Where I am
 
@@ -130,3 +131,18 @@ Scaler hand cases, `lessons/scaler.typ`, checked twice on 2026-12-09 against `n 
 Implement linear regression, logistic regression, k-means, and naive Bayes from a blank
 file, without an ML library, and take one dataset end to end. Learn only the math each model
 needs, at the depth it needs. No deadline. No GPU. Deep learning is out of scope.
+
+The path I chose (a heading, not a plan): lab harness (split, scaler, MSE, a leak test) →
+linear regression, closed form → linear regression, gradient descent → logistic regression →
+k-means → multinomial naive Bayes → a capstone on one dataset. Upgrades (random forest,
+XGBoost, hierarchical clustering, DBSCAN, TF-IDF) are explain-only. The capstone dataset is
+not chosen.
+
+## Open questions from code review
+
+For me to answer, not tasks. Raised 2026-12-04.
+
+- `models.rs:280` and `:298` write the same "finish one number" block.
+- `mean` (`:95`) and `FileNumbers::sum` (`:244`) fold a slice the same way.
+- The `TODO` at `:281` says the numbers must be adjacent, and `split` reads the tape as one
+  slice.
