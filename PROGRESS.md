@@ -10,12 +10,12 @@ for a rewrite. The removed files are in git history up to commit `fc1dbfe`.
   (§1.1–1.3) and nothing after it.
 - **Machine learning reading:** ISL §2.2, *Assessing Model Accuracy* (ISLP 2023, printed
   pp. 27–39). Read, confirmed 2026-11-28.
-- **Statistics:** none studied. Mean is known as an average (I wrote `mean`). Standard
-  deviation, variance, and the symbols `μ`, `σ`, `z` were first shown to me on 2026-12-04 and
-  are not yet practised or checked.
+- **Statistics:** mean, deviation, variance, standard deviation, and standardizing (`μ`, `σ`,
+  `z`), from `lessons/0001-scaler.html`. Hand cases checked 2026-12-09 (see *Math I have done*).
 - **Coding:** strong. Rust, no ML crate.
 - **Build in progress:** the lab harness (split, scaler, MSE). The split is done. The scaler
-  is next and has not started: no hand case, no test, no code.
+  is next: both choices are signed and the hand cases are written (`lessons/scaler.typ`), with
+  one stale number (case 4) and the `f64` comparison rule open. No test, no code.
 
 ## Code that works
 
@@ -55,9 +55,8 @@ The code and tests depend on these.
 | 2026-12-01 | `mmap` failure stays unchecked in `debug_platform_initialize_platform_memory` | Debug-only. A check is required before a release path calls it |
 | 2026-12-01 | The six size cases stay inside `test_split` | They report nothing when the binary runs outside the repo root |
 | 2026-12-04 | Written answers go in Typst source files | The assistant grades the source text, not the PDF |
-
-**Not signed yet** (both belong to the scaler): what a column that is constant on train does
-(`σ = 0`: error, or `z = 0`), and the divisor of `σ` (`N − 1` or `n`).
+| 2026-12-09 | The scaler's `σ` divides by `n − 1` | `fit` needs at least 2 rows. The sum of `z²` over a fitted column is `n − 1` |
+| 2026-12-09 | A column with `σ = 0` on train is an error | `fit` fails; the caller removes the column or stops |
 
 ## Math I have done
 
@@ -70,6 +69,18 @@ Strang, *Introduction to Linear Algebra*, 5th ed.
 | 1.3 | Matrices and `Ax = b` | 1, 4, 6 | 2026-11-23 | Done. First attempt built `S` from rows, which is `Sᵀx` |
 
 None of the three has had its explain-back.
+
+Scaler hand cases, `lessons/scaler.typ`, checked twice on 2026-12-09 against `n − 1` and the error rule:
+
+| Case | Result |
+| --- | --- |
+| 1. `1, 1, 5, 5`: `μ = 3`, `σ = 2.31`, `z = ±0.87`, sum of `z²` = 3 | correct |
+| 2. `1, 1, 3, 5, 5`: `μ = 3`, `σ = 2`, `z = −1, −1, 0, 1, 1` | correct. The `f64` comparison question is not answered yet |
+| 3. `z` of 3 and of 8 with the case 1 fit | correct on the second check: 0 and 2.17. First written as 2.16, from dividing by a rounded `σ` |
+| 4. Leak pair: fit on `1, 1, 5, 5, 8` gives `μ = 4`, `σ = 3`, `z = 1.33` | correct. The honest `z` copied beside it still reads 2.16 |
+| 5. Table (3, 2): `μ = 12, 2`, `σ = 2, 1.73` | correct on the second check, `z` = 1.15 and the grid is 3 rows by 2 columns. First written as 1.16, same cause |
+| 6. Constant column | error, consistent with the signed rule |
+| 7. One row, no rows | error for both, consistent with `n − 1` |
 
 ## Questions answered from memory
 

@@ -345,8 +345,11 @@ pair, the sum of squared deviations from that mean, then that sum divided by
   <tr><td>7, 1</td><td>4</td><td>18</td><td>9</td><td>18</td></tr>
 </table>
 <div class="do"><b>Do</b>
-<p>Average of the nine "÷ n" results: <input class="q" data-a="3"><br>
-Average of the nine "÷ (n − 1)" results: <input class="q" data-a="6"></p>
+<p>Each row of the table is one possible draw, so each column holds nine numbers, one per draw.
+Take the mean of a column the usual way: add its nine numbers and divide by 9. That mean is
+what the divisor gives you in the long run, over every draw you could have got.</p>
+<p>Add the nine numbers in the "÷ n" column and divide by 9: <input class="q" data-a="3"><br>
+Add the nine numbers in the "÷ (n − 1)" column and divide by 9: <input class="q" data-a="6"></p>
 </div>
 
 <p>Dividing by <span class="n">n</span> comes out too small on average: half the true 6.
@@ -371,7 +374,9 @@ they came from.</p>
 variance: <input class="q" data-a="5"> &nbsp;
 <span class="n">σ</span>: <input class="q" data-a="2.2361"> &nbsp;
 <span class="n">z</span> of the value 8: <input class="q" data-a="1.3416"></p>
-<p>One training row only, the column <span class="n">4</span>. Sum of squared deviations:
+<p>Now a training column with a single row. Its only value is the number
+<span class="n">4</span>, so <span class="n">n = 1</span>. Find its mean, then its one
+deviation. Sum of squared deviations:
 <input class="q" data-a="0"></p>
 <details><summary>What is σ for that one-row column under each divisor? Decide, then open.</summary>
 <p>Dividing by <span class="n">n = 1</span>: <span class="n">0/1 = 0</span>, so
@@ -469,7 +474,7 @@ the two choices at the top of that file first, because the numbers depend on the
       <span class="n">(3, 2)</span> grid.</li>
   <li><b>The constant column.</b> Training column <span class="n">5, 5, 5</span>, and a test
       value 7. What fit returns and what transform returns, under your rule.</li>
-  <li><b>Too few rows.</b> What fit returns for the one-row column <span class="n">4</span>, and
+  <li><b>Too few rows.</b> What fit returns for a column with a single row whose value is <span class="n">4</span>, and
       for a column with no rows, under your divisor.</li>
 </ol>
 

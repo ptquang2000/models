@@ -73,7 +73,8 @@ TF-IDF) are explain-only. The capstone dataset is not chosen.
 
 ## Open at the moment of handoff
 
-- The scaler has not started. Two choices are unsigned: the `σ = 0` rule and the divisor.
+- The scaler: choices signed and hand cases checked on 2026-12-09 (see `PROGRESS.md`). One
+  stale number in case 4 and the `f64` comparison rule are open. No test, no code.
 - On 2026-12-04 he was shown `μ`, `σ`, `z`, `fit`, and `transform` on the column `2, 4, 6`.
   He has not answered a question on them. Treat them as unseen.
 - Three questions from code review, for him, not tasks: `models.rs:280` and `:298` write the
