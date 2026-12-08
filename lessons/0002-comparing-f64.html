@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparing two f64 in a test</title>
+<link rel="stylesheet" href="lesson.css">
+</head>
+<body data-key="lesson-f64-">
+
+<h1>Comparing two f64 in a test</h1>
+<p class="dim">Lab harness, the last decision before <code>test_scaler</code>. One page. Nothing outside it is required.</p>
+
+<p><b>Why this step:</b> your hand cases are checked, and case 2 of
+<code>lessons/scaler.typ</code> still has half a blank: what a whole-number
+<span class="n">σ</span> means for how the test compares two <code>f64</code>. Every model
+after the scaler outputs <code>f64</code> too, so the rule you sign here is the rule every
+later test uses.</p>
+
+<p><b>At the end of this page</b> you can say, for each number on your sheet, how the test
+compares it and why a correct scaler passes and a wrong one fails. Then you sign the rule and
+write the test.</p>
+
+<p class="dim">What this page assumes: <a href="0001-scaler.html">the scaler lesson</a> and
+your own sheet; <code>assert_eq!</code> and <code>assert!</code>, which your tests already
+use; and that <code>f64</code> is Rust's number type with a fraction. Nothing else. If a word
+stops you and the page did not explain it first, the page is wrong: tell me the word. Ask me
+anything else that is unclear, at any point.</p>
+
+<p class="dim">How the boxes work: as before. Work on paper, type the number, green or red.
+Where a box asks "pass or fail", type <span class="n">1</span> for pass and
+<span class="n">0</span> for fail.</p>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>1. Two of your cases: one compares exactly, one cannot</h2>
+
+<p>Follow each case through fit, with your divisor <span class="n">n − 1</span>.</p>
+<table>
+  <tr><th></th><th>case 2: 1, 1, 3, 5, 5</th><th>case 1: 1, 1, 5, 5</th></tr>
+  <tr><th class="l">μ</th><td>3</td><td>3</td></tr>
+  <tr><th class="l">sum of squared deviations</th><td>16</td><td>16</td></tr>
+  <tr><th class="l">÷ (n − 1)</th><td>16 / 4 = 4</td><td>16 / 3 = 5.3333…</td></tr>
+  <tr><th class="l">σ, as the program holds it</th><td>2</td><td>2.309401076758503</td></tr>
+  <tr><th class="l">σ, on your sheet</th><td>2</td><td>2.31</td></tr>
+</table>
+
+<p>In case 2 the program's number and your paper's number are the same number. The test line
+<code>assert_eq!(sigma, 2.)</code> passes.</p>
+
+<div class="do"><b>Do</b>
+<p>Case 1. The distance between your sheet's <span class="n">2.31</span> and the program's
+<span class="n">2.309401</span>: <input class="q" data-a="0.000599" data-tol="0.00001"><br>
+<code>assert_eq!(sigma, 2.31)</code> on a correct scaler, pass or fail:
+<input class="q" data-a="0" data-tol="0"></p>
+</div>
+
+<p>A correct scaler fails that test. The code is right and the comparison is wrong. Two
+different things put a gap between the paper and the program. Section 2 is the one you just
+measured. Section 3 is a second, much smaller one that is there even when the paper is
+perfect.</p>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>2. Gap one: your paper rounded</h2>
+
+<p>You wrote the sheet to 2 decimals. Rounding to 2 decimals moves a number to the nearest
+multiple of <span class="n">0.01</span>, so it moves it by at most half of that:
+<span class="n">0.005</span>.</p>
+
+<p>Your own numbers, each beside what the program holds:</p>
+<table>
+  <tr><th class="l">from your sheet</th><th>paper</th><th>program</th><th>gap</th></tr>
+  <tr><td class="l">case 1, σ</td><td>2.31</td><td>2.309401</td><td>0.000599</td></tr>
+  <tr><td class="l">case 1, z of 5</td><td>0.87</td><td>0.866025</td><td>0.003975</td></tr>
+  <tr><td class="l">case 5, σ of column 1</td><td>1.73</td><td>1.732051</td><td>0.002051</td></tr>
+  <tr><td class="l">case 5, z of 4</td><td>1.15</td><td>1.154701</td><td>0.004701</td></tr>
+  <tr><td class="l">case 3, z of 8</td><td>2.17</td><td>2.165064</td><td></td></tr>
+</table>
+
+<div class="do"><b>Do</b>
+<p>The gap in the last row: <input class="q" data-a="0.004936" data-tol="0.00001"><br>
+The most that rounding to <em>4</em> decimals can move a number:
+<input class="q" data-a="0.00005" data-tol="0.000001"></p>
+</div>
+
+<p>Your case 3 gap uses almost all of the <span class="n">0.005</span>. So a 2-decimal sheet
+needs a test that forgives <span class="n">0.005</span>, and a 4-decimal sheet needs one that
+forgives a hundred times less. How many digits the paper carries is your choice, and it sets
+this gap.</p>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>3. Gap two: the machine rounds too</h2>
+
+<p>Two sums, both run as <code>f64</code>. Arithmetic says the first is
+<span class="n">0.3</span>. Your signed check says the second, the sum of
+<span class="n">z²</span> over case 1's fitted column, is <span class="n">n − 1 = 3</span>.</p>
+<table>
+  <tr><th class="l">computed</th><th>arithmetic says</th><th>f64 gives</th><th>gap</th></tr>
+  <tr><td class="l">0.1 + 0.2</td><td>0.3</td><td>0.30000000000000004</td><td>5.6 × 10⁻¹⁷</td></tr>
+  <tr><td class="l">case 1: z₁² + z₂² + z₃² + z₄²</td><td>3</td><td>3.0000000000000004</td><td>4.4 × 10⁻¹⁶</td></tr>
+  <tr><td class="l">case 2: z₁² + … + z₅²</td><td>4</td><td>4</td><td>0</td></tr>
+</table>
+<p class="dim"><span class="n">10⁻¹⁶</span> is a 1 in the sixteenth decimal place. You can
+see the first row yourself: <code>println!("{:?}", 0.1 + 0.2);</code></p>
+
+<p>Why. An <code>f64</code> has room for 53 binary digits, which is about 16 decimal digits.
+Three facts are all this step needs:</p>
+<ul>
+  <li>Whole numbers (up to 2⁵³, about 9 × 10¹⁵) and halves, quarters, eighths of them fit
+      <b>exactly</b>.</li>
+  <li>Most other numbers do not fit: <span class="n">1/3</span>,
+      <span class="n">0.1</span>, <span class="n">√(16/3)</span>. The <code>f64</code> holds
+      the nearest number that does fit.</li>
+  <li>Each <code>+ − × ÷</code> and <code>sqrt</code> returns the fitting number nearest to
+      the true result. So every operation can add a new small gap.</li>
+</ul>
+
+<p>Near 1, two neighbouring <code>f64</code> values are
+<span class="n">2.2 × 10⁻¹⁶</span> apart. Rust names that distance
+<code>f64::EPSILON</code>. The case 1 gap above is twice that distance.</p>
+
+<p>That is the answer to the blank in your case 2. Its values are all whole numbers, every
+step stays whole (<span class="n">16 / 4 = 4</span>, <span class="n">√4 = 2</span>,
+<span class="n">−2 / 2 = −1</span>), so nothing is ever rounded and
+<code>assert_eq!</code> is correct for it. Case 1 leaves the whole numbers at
+<span class="n">16 / 3</span> and never comes back.</p>
+
+<div class="do"><b>Do</b>
+<p><code>assert_eq!(sum_of_z_squared, 3.)</code> for case 1, on a correct scaler, pass or
+fail: <input class="q" data-a="0" data-tol="0"><br>
+Case 5, column 0 is <span class="n">10, 12, 14</span>. Is every step of fit and transform a
+whole number? <span class="n">1</span> yes, <span class="n">0</span> no:
+<input class="q" data-a="1" data-tol="0"><br>
+Case 5, column 1 is <span class="n">4, 1, 1</span>. Same question:
+<input class="q" data-a="0" data-tol="0"></p>
+</div>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>4. The rule: close enough, with a number for "enough"</h2>
+
+<p>Instead of asking "are they equal", the test asks "is the distance between them small":</p>
+<p class="n">|actual − expected| ≤ tol</p>
+<p>The bars mean distance: subtract, drop the sign. <span class="n">tol</span> is a number you
+pick, called the <b>tolerance</b>. This page's boxes work this way; so did the last page's.</p>
+
+<p>Picking <span class="n">tol</span> is the whole decision. Take one mistake the test must
+catch: fit divides by <span class="n">n</span> instead of your signed
+<span class="n">n − 1</span>. For case 1 that program computes
+<span class="n">16 / 4 = 4</span>, <span class="n">σ = 2</span>. Your sheet says
+<span class="n">2.31</span>.</p>
+
+<div class="do"><b>Do</b>
+<p>Distance between the wrong program's <span class="n">2</span> and your
+<span class="n">2.31</span>: <input class="q" data-a="0.31" data-tol="0.0001"><br>
+With <span class="n">tol = 0.005</span>, the wrong program: pass or fail
+<input class="q" data-a="0" data-tol="0"><br>
+With <span class="n">tol = 0.5</span>, the wrong program: pass or fail
+<input class="q" data-a="1" data-tol="0"></p>
+<p>Now the correct program, <span class="n">σ = 2.309401</span>, against the sheet's
+<span class="n">2.31</span> (gap from section 1).<br>
+With <span class="n">tol = 0.005</span>: pass or fail
+<input class="q" data-a="1" data-tol="0"><br>
+With <span class="n">tol = 0.0001</span>: pass or fail
+<input class="q" data-a="0" data-tol="0"></p>
+</div>
+
+<p>So a tolerance has a floor and a ceiling.</p>
+<div class="box">
+<p><b>Floor:</b> the largest gap a <em>correct</em> program can show. Below it, right code
+fails.<br>
+<b>Ceiling:</b> the smallest gap of a <em>mistake you want caught</em>. Above it, wrong code
+passes.<br>
+A good <span class="n">tol</span> sits between them, near the floor.</p>
+</div>
+
+<p>Your sheet has two kinds of expected number, and they have different floors.</p>
+<table>
+  <tr><th></th><th class="l">a number copied from paper</th><th class="l">a number that is exact</th></tr>
+  <tr><th class="l">examples</th><td class="l">σ = 2.31, z = 0.87, z = 2.17</td>
+      <td class="l">σ = 2 in case 2; sum of z² = n − 1; sum of z = 0</td></tr>
+  <tr><th class="l">what makes the gap</th><td class="l">your rounding (section 2)</td>
+      <td class="l">the machine's rounding (section 3), or nothing</td></tr>
+  <tr><th class="l">floor</th><td class="l">half the last digit you wrote: 0.005 at 2 decimals</td>
+      <td class="l">a few × 10⁻¹⁶ in these cases</td></tr>
+</table>
+
+<p>The ceilings, from mistakes your sheet already prices:</p>
+<table>
+  <tr><th class="l">mistake</th><th>wrong program</th><th>your sheet</th><th>gap</th></tr>
+  <tr><td class="l">divides by n (case 1, σ)</td><td>2</td><td>2.31</td><td>0.31</td></tr>
+  <tr><td class="l">divides by n (case 1, z of 5)</td><td>1</td><td>0.87</td><td>0.13</td></tr>
+  <tr><td class="l">forgets the square root (case 1)</td><td>5.33</td><td>2.31</td><td>3.02</td></tr>
+  <tr><td class="l">the leak (case 4 against case 3)</td><td>1.33</td><td>2.17</td><td></td></tr>
+</table>
+
+<div class="do"><b>Do</b>
+<p>The gap in the last row: <input class="q" data-a="0.84" data-tol="0.0001"></p>
+</div>
+
+<p>One caution on the floor for paper numbers. Your case 3 gap is
+<span class="n">0.004936</span> against a floor of <span class="n">0.005</span>. A tolerance
+set exactly at the floor leaves no room; the boxes on these pages use
+<span class="n">0.006</span> for that reason. The other way out is more digits on paper,
+which lowers the floor itself.</p>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>5. Two traps in writing the comparison</h2>
+
+<h3>NaN</h3>
+<p>From the last lesson: <span class="n">0/0</span> in <code>f64</code> is
+<code>NaN</code>, and it does not panic. One more fact about it: every comparison with
+<code>NaN</code> is false. <code>NaN &lt;= 0.005</code> is false, and
+<code>NaN &gt; 0.005</code> is false too.</p>
+
+<p>Suppose a broken scaler returns <code>NaN</code>, so the distance
+<code>d = (actual - expected).abs()</code> is <code>NaN</code>. Two ways to write the same
+check:</p>
+<div class="do"><b>Do</b>
+<p><code>assert!(d &lt;= tol)</code> with <code>d = NaN</code>, pass or fail:
+<input class="q" data-a="0" data-tol="0"><br>
+<code>assert!(!(d &gt; tol))</code> with <code>d = NaN</code>, pass or fail:
+<input class="q" data-a="1" data-tol="0"></p>
+</div>
+<p>The two lines agree on every ordinary number and disagree on the one value a broken
+scaler is most likely to produce.</p>
+
+<h3>Size</h3>
+<p>The distance between neighbouring <code>f64</code> values grows with the numbers: near 1
+it is <span class="n">2.2 × 10⁻¹⁶</span>, near one billion it is
+<span class="n">1.2 × 10⁻⁷</span>. A fixed <span class="n">tol</span> such as
+<span class="n">10⁻¹²</span> is generous near 1 and impossible to meet near a billion, short
+of exact equality. Standardized values sit near 1, so a fixed tolerance is right for this
+test. It comes back when a test compares unscaled numbers; nothing here needs more.</p>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>6. What you sign</h2>
+
+<p>The blanks are in <code>lessons/f64-compare.typ</code>. They ask for:</p>
+<ol>
+  <li>how many decimals your paper carries for a number that is not exact;</li>
+  <li>the tolerance for a number copied from paper, and the tolerance for an exact one, each
+      with its floor and its ceiling in numbers from your sheet;</li>
+  <li>which fixtures of <code>scaler.typ</code> are compared with <code>assert_eq!</code>,
+      and which with a tolerance;</li>
+  <li>what your comparison does when the scaler returns <code>NaN</code>.</li>
+</ol>
+<p>If you choose more decimals, the affected numbers in <code>scaler.typ</code> are yours to
+recompute; they get checked again. Then, in your order of work: the test from the cases, and
+before the scaler itself, the call site as you would like it to read in
+<code>test_models.rs</code>.</p>
+
+<h2>Sources</h2>
+<p class="dim">Cited so you can trust the page, not as reading. The Rust standard library
+documentation, primitive type <code>f64</code>: it is the IEEE 754 "binary64" format, and
+the constant <code>f64::EPSILON</code> is "the difference between 1.0 and the next larger
+representable number", <span class="n">2.220446049250313 × 10⁻¹⁶</span>. D. Goldberg, "What
+Every Computer Scientist Should Know About Floating-Point Arithmetic", <em>ACM Computing
+Surveys</em> 23(1), 1991: the standard account of rounding after each operation. Every
+<code>f64</code> value printed on this page was computed, not quoted.</p>
+
+<div id="score"></div>
+
+<script src="check.js"></script>
+</body>
+</html>

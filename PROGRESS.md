@@ -15,8 +15,9 @@ Rules and sources for whoever teaches me are in `AGENTS.md`.
   `z`), from `lessons/0001-scaler.html`. Hand cases checked 2026-12-09 (see *Math I have done*).
 - **Coding:** strong. Rust, no ML crate.
 - **Build in progress:** the lab harness (split, scaler, MSE). The split is done. The scaler
-  is next: both choices are signed and the hand cases are written (`lessons/scaler.typ`), with
-  one stale number (case 4) and the `f64` comparison rule open. No test, no code.
+  is next: both choices are signed and the hand cases are written and all correct
+  (`lessons/scaler.typ`). Open: the `f64` comparison rule, taught in
+  `lessons/0002-comparing-f64.html`, to be signed in `lessons/f64-compare.typ`. No test, no code.
 
 ## Code that works
 
@@ -78,7 +79,7 @@ Scaler hand cases, `lessons/scaler.typ`, checked twice on 2026-12-09 against `n 
 | 1. `1, 1, 5, 5`: `μ = 3`, `σ = 2.31`, `z = ±0.87`, sum of `z²` = 3 | correct |
 | 2. `1, 1, 3, 5, 5`: `μ = 3`, `σ = 2`, `z = −1, −1, 0, 1, 1` | correct. The `f64` comparison question is not answered yet |
 | 3. `z` of 3 and of 8 with the case 1 fit | correct on the second check: 0 and 2.17. First written as 2.16, from dividing by a rounded `σ` |
-| 4. Leak pair: fit on `1, 1, 5, 5, 8` gives `μ = 4`, `σ = 3`, `z = 1.33` | correct. The honest `z` copied beside it still reads 2.16 |
+| 4. Leak pair: fit on `1, 1, 5, 5, 8` gives `μ = 4`, `σ = 3`, `z = 1.33` | correct. The honest `z` copied beside it reads 2.17 on the third check |
 | 5. Table (3, 2): `μ = 12, 2`, `σ = 2, 1.73` | correct on the second check, `z` = 1.15 and the grid is 3 rows by 2 columns. First written as 1.16, same cause |
 | 6. Constant column | error, consistent with the signed rule |
 | 7. One row, no rows | error for both, consistent with `n − 1` |
