@@ -16,8 +16,12 @@ Rules and sources for whoever teaches me are in `AGENTS.md`.
 - **Coding:** strong. Rust, no ML crate.
 - **Build in progress:** the lab harness (split, scaler, MSE). The split is done. The scaler
   is next: both choices are signed and the hand cases are written and all correct
-  (`lessons/scaler.typ`). Open: the `f64` comparison rule, taught in
-  `lessons/0002-comparing-f64.html`, to be signed in `lessons/f64-compare.typ`. No test, no code.
+  (`lessons/scaler.typ`). Open: the `f64` comparison rule. Nothing is signed. I scratched the
+  first lesson for it on 2026-12-14 (in git history at `e10eee5`). I have read Bruce Dawson,
+  "Comparing Floating Point Numbers, 2012 Edition", and the purpose of its algorithm has not
+  landed. Being taught again from the start under `MISSION.md`: lesson 1 is
+  `lessons/0002-the-step.html` (neighbours and the step), written 2026-12-14, not yet done by
+  me. It signs nothing. No test, no code.
 
 ## Code that works
 

@@ -1,0 +1,33 @@
+# Floating-point comparison Resources
+
+## Knowledge
+
+- [Article: "Floating Point Visually Explained" by Fabien Sanglard](https://www.fabiensanglard.net/floating_point_visually_explained/)
+  Windows between powers of two, divided into equal offsets. Uses the 32-bit float. Use for: the picture behind the step. Assigned in lesson 0002.
+- [Article: "Comparing Floating Point Numbers, 2012 Edition" by Bruce Dawson](https://randomascii.wordpress.com/2012/02/25/comparing-floating-point-numbers-2012-edition/)
+  Absolute, relative and ULP comparisons, and where each fails. Read on or before 2026-12-14; the purpose did not land. Use for: the lessons on tolerance; return to it after them.
+- [Docs: Rust standard library, primitive type `f64`](https://doc.rust-lang.org/std/primitive.f64.html)
+  `EPSILON`, `next_up`, `next_down` (stable since 1.86), `total_cmp`, `is_nan`. Use for: any claim about what Rust does.
+- [Essay: "Exposing Floating Point" by Bartosz Ciechanowski](https://ciechanow.ski/exposing-floating-point/), with the tool [float.exposed](https://float.exposed)
+  The format bit by bit, and a page where each bit can be flipped. Use for: looking at one value's neighbours. Goes deeper into the bit layout than the mission needs.
+- [Paper: "What Every Computer Scientist Should Know About Floating-Point Arithmetic" by D. Goldberg, 1991](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html)
+  The standard account of rounding error. Dense. Use for: citing a rule; not reachable as reading yet.
+- [Code: `listing_0172_reference_haversine.cpp` by Casey Muratori (Computer, Enhance!, Part 4)](https://github.com/cmuratori/computer_enhance/blob/main/perfaware/part4/listing_0172_reference_haversine.cpp)
+  `ApproxAreEqual`, lines 57-67: one fixed allowance, `Diff > -Epsilon && Diff < Epsilon` with `Epsilon = 0.00000001f`, and a comment on what the allowance trades. Read 2026-12-14. Use for: a practitioner choosing an absolute tolerance because the size of the answers is known. The video it belongs to, ["Reference Haversine Code"](https://www.computerenhance.com/p/reference-haversine-code), is for paid subscribers.
+- [Code: `listing_0175_math_check.cpp` by Casey Muratori (same course)](https://github.com/cmuratori/computer_enhance/blob/main/perfaware/part4/listing_0175_math_check.cpp)
+  Tables of reference answers written to about 70 digits, and a tester that records the largest and the average `fabs(Expected - Output)` and the input where the largest occurred. Read 2026-12-14. Use for: measuring the gap against a trusted reference before choosing an allowance.
+
+## Wisdom (Communities)
+
+- [Handmade Network forums](https://handmade.network/forums)
+  Programmers who build from scratch, the tradition this repo follows. Use for: how people test numeric code without a framework.
+- [The Rust Programming Language Forum](https://users.rust-lang.org)
+  Use for: questions about `f64` behaviour in Rust.
+
+No preference about joining communities is recorded yet.
+
+## Gaps
+
+- Casey Muratori has no article or free video on comparing floats. Checked 2026-12-14: the course table of contents has no title about floating point, precision, error or comparison. His position is readable only from the two listings above.
+- Dawson's code blocks did not survive the fetch on 2026-12-14. Take function bodies from his [`CompareAsInt.cpp`](https://github.com/randomascii/blogstuff/blob/main/FloatingPoint/CompareAsInt/CompareAsInt.cpp), not yet opened. The names `AlmostEqualRelativeAndAbs` and `AlmostEqualUlpsAndAbs` were not found in the article body.
+- The Goldberg link was not opened on 2026-12-14; check it before citing a section.

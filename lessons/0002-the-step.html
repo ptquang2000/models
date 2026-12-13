@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The step: why two correct answers differ</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<style>
+  /* Used by this lesson only. Moves to assets/ when a second lesson needs it. */
+  svg.line { display:block; width:100%; height:auto; margin:1rem 0 .2rem; }
+  svg.line text { font:12px ui-monospace, "DejaVu Sans Mono", Menlo, monospace; fill:currentColor; }
+  svg.line .dim { fill:var(--dim); }
+  .wide { overflow-x:auto; }
+</style>
+</head>
+<body data-key="lesson-step-">
+
+<h1>The step: why two correct answers differ</h1>
+<p class="dim">Floating-point comparison, lesson 1 of about 4. Follows
+<a href="0001-scaler.html">the scaler</a>. One page, about 30 minutes. It signs nothing.</p>
+
+<p><b>Why this lesson:</b> you read Dawson's article and the purpose of its algorithm did not
+land. The purpose is one sentence, and it is in the box below. The sentence leans on one
+quantity that the article uses from its first page and never builds. This page builds it.</p>
+
+<div class="box">
+<p><b>The purpose of every "almost equal" function.</b> Your test holds two numbers that
+<em>should</em> be the same: one from your program, one from your sheet. They are not the same.
+The function answers one question:</p>
+<p><em>Is this gap small enough to be the machine's rounding, or is it large enough to be a
+bug?</em></p>
+<p>To answer it you must know how large the machine's rounding is. That size is not one number.
+It changes with the value being held. Each line of Dawson's function is there to get that size
+right for a different range of values.</p>
+</div>
+
+<p><b>At the end of this page</b> you can take any <code>f64</code> value and work out, by hand,
+the size of the machine's rounding at that value. You can also explain the odd number
+<span class="n">5.551115123125783e-17</span> that appears in section 1.</p>
+
+<p><b>What this page assumes:</b> the scaler lesson and your sheet; powers of two, including
+negative ones (<span class="n">2⁻¹ = 0.5</span>, <span class="n">2⁻² = 0.25</span>); that a
+number can be written in binary; and that you can compile and run three lines of Rust. Nothing
+else. If a word stops you and the page did not explain it first, the page is wrong: tell me the
+word. Ask me anything else that is unclear, at any point. I am your teacher here, and a
+question is the fastest way through.</p>
+
+<p class="dim">How the boxes work: as before. Work on paper, type the number, green or red. The
+page never shows the number.</p>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>0. From memory</h2>
+<p>No looking at your sheet.</p>
+<div class="do"><b>Do</b>
+<p>Training column <span class="n">1, 1, 3, 5, 5</span>, your divisor. <span class="n">σ</span>:
+<input class="q" data-a="2"><br>
+A fitted column has 4 rows. Under your divisor, the sum of its four <span class="n">z²</span>:
+<input class="q" data-a="3"></p>
+</div>
+<p>Keep the second number. Section 5 runs it through an <code>f64</code>.</p>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>1. Two sums: one compares equal, one does not</h2>
+
+<p>Put these three lines in a scratch file of your own, compile, run.</p>
+<pre><code>println!("{}", 0.5 + 0.25 == 0.75);
+println!("{}", 0.1 + 0.2 == 0.3);
+println!("{:e}", (0.1 + 0.2) - 0.3);</code></pre>
+<p>What I got with <code>rustc 1.100.1</code> on this machine:</p>
+<table>
+  <tr><td class="l"><code>0.5 + 0.25 == 0.75</code></td><td class="l">true</td></tr>
+  <tr><td class="l"><code>0.1 + 0.2 == 0.3</code></td><td class="l">false</td></tr>
+  <tr><td class="l"><code>(0.1 + 0.2) - 0.3</code></td><td class="l">5.551115123125783e-17</td></tr>
+</table>
+<p>Both sums are correct arithmetic. Nothing in the program is wrong. The second one still
+fails <code>==</code>, and it misses by a very particular amount:
+<span class="n">0.00000000000000005551…</span>. That amount is not noise. By section 5 you will
+have computed it by hand.</p>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>2. A machine you can hold in your head</h2>
+
+<p>Forget <code>f64</code> for a moment. Take a machine that writes every number with
+<b>exactly 3 digits</b>, and lets the decimal point sit anywhere. In decimal, so you can do it
+on paper.</p>
+
+<table>
+  <tr><th class="l">range</th><th class="l">values the machine can hold</th><th>distance between two of them</th></tr>
+  <tr><td class="l">1 up to 10</td><td class="l">1.00, 1.01, 1.02, … 9.99</td><td>0.01</td></tr>
+  <tr><td class="l">10 up to 100</td><td class="l">10.0, 10.1, 10.2, … 99.9</td><td>0.1</td></tr>
+  <tr><td class="l">100 up to 1000</td><td class="l">100, 101, 102, … 999</td><td>1</td></tr>
+</table>
+
+<p>Two cases, side by side. After <span class="n">2.50</span> the next value the machine can
+hold is <span class="n">2.51</span>. After <span class="n">250</span> the next value is
+<span class="n">251</span>. There is no <span class="n">250.5</span> on this machine: it would
+need 4 digits.</p>
+
+<p>Now the two words, from those two cases:</p>
+<ul>
+  <li class="def">The <b>neighbours</b> of a value are the next value the machine can hold above
+      it, and the next one below it. Nothing the machine can hold lies between a value and its
+      neighbour.</li>
+  <li class="def">The <b>step</b> at a value is the distance from it to its neighbour above.</li>
+</ul>
+<p>So the neighbour above <span class="n">2.50</span> is <span class="n">2.51</span> and the step
+there is <span class="n">0.01</span>. The neighbour above <span class="n">250</span> is
+<span class="n">251</span> and the step there is <span class="n">1</span>.</p>
+
+<p><b>Where the step comes from.</b> The machine has a fixed count of digits. The step is what
+the <em>last</em> of those digits is worth. In <span class="n">2.50</span> the last digit sits in
+the hundredths place, so the step is 0.01. In <span class="n">250</span> the last digit sits in
+the ones place, so the step is 1. A bigger number spends its digits further left, so its last
+digit is worth more, so its step is bigger. That is the whole origin of the step.</p>
+
+<div class="do"><b>Do</b>
+<p>On the 3-digit machine:<br>
+the neighbour above <span class="n">37.2</span>: <input class="q" data-a="37.3" data-tol="0.0001"> &nbsp;
+the step at <span class="n">37.2</span>: <input class="q" data-a="0.1" data-tol="0.0001"><br>
+the step at <span class="n">0.500</span>: <input class="q" data-a="0.001" data-tol="0.00001"> &nbsp;
+the step at <span class="n">7.31</span>: <input class="q" data-a="0.01" data-tol="0.0001"></p>
+</div>
+
+<h3>What the machine does with a result it cannot hold</h3>
+<p>Ask the machine for <span class="n">1.00 / 3.00</span>. The true answer is
+<span class="n">0.33333…</span>, which needs more than 3 digits. It lies between two neighbours,
+<span class="n">0.333</span> and <span class="n">0.334</span>. The machine stores the nearer one:
+<span class="n">0.333</span>. This is called <b>rounding</b>, and it happens after every single
+operation whose true answer falls between two neighbours.</p>
+<p>Now multiply back: <span class="n">0.333 × 3.00 = 0.999</span>. That fits in 3 digits, so
+it is stored as it is. The machine has computed <span class="n">(1 / 3) × 3</span> correctly at
+every operation, and holds <span class="n">0.999</span>, not <span class="n">1.00</span>.</p>
+
+<div class="do"><b>Do</b>
+<p>The gap between <span class="n">0.999</span> and <span class="n">1.00</span>:
+<input class="q" data-a="0.001" data-tol="0.00001"> &nbsp;
+That gap, counted in steps at <span class="n">0.999</span>: <input class="q" data-a="1"></p>
+<p>The machine holds <span class="n">100</span> and you add <span class="n">0.4</span>. The true
+answer is <span class="n">100.4</span>. What it stores: <input class="q" data-a="100"><br>
+The machine holds <span class="n">1.00</span> and you add <span class="n">0.4</span>. What it
+stores: <input class="q" data-a="1.4" data-tol="0.0001"></p>
+</div>
+
+<p>The same <span class="n">0.4</span> survives next to 1 and disappears next to 100. Whether a
+difference is "small" depends on the step where it lands.</p>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>3. f64 is the same machine, in binary, with 53 digits</h2>
+
+<p>An <code>f64</code> writes every number with exactly <b>53 binary digits</b>, and lets the
+binary point sit anywhere. Rust states the count as <code>f64::MANTISSA_DIGITS</code>, which is
+53. Everything in section 2 carries over. Only the base and the count change.</p>
+
+<p>First a small binary machine, so the pattern is visible: 3 binary digits instead of 53.
+Every value it can hold from 1 to 8 is a tick on this line.</p>
+
+<svg class="line" viewBox="0 0 600 78" role="img"
+     aria-label="Number line from 1 to 8. Ticks at 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8. The spacing doubles at 2 and again at 4.">
+  <line x1="20" y1="30" x2="580" y2="30" stroke="currentColor" stroke-width="1"/>
+  <g stroke="currentColor" stroke-width="1">
+    <line x1="40" y1="24" x2="40" y2="36"/><line x1="60" y1="24" x2="60" y2="36"/><line x1="80" y1="24" x2="80" y2="36"/>
+    <line x1="140" y1="24" x2="140" y2="36"/><line x1="220" y1="24" x2="220" y2="36"/>
+    <line x1="340" y1="24" x2="340" y2="36"/><line x1="420" y1="24" x2="420" y2="36"/><line x1="500" y1="24" x2="500" y2="36"/>
+  </g>
+  <g stroke="currentColor" stroke-width="2">
+    <line x1="20" y1="18" x2="20" y2="42"/><line x1="100" y1="18" x2="100" y2="42"/>
+    <line x1="260" y1="18" x2="260" y2="42"/><line x1="580" y1="18" x2="580" y2="42"/>
+  </g>
+  <text x="20" y="12" text-anchor="middle">1</text><text x="100" y="12" text-anchor="middle">2</text>
+  <text x="260" y="12" text-anchor="middle">4</text><text x="580" y="12" text-anchor="middle">8</text>
+  <text class="dim" x="60" y="62" text-anchor="middle">step 0.25</text>
+  <text class="dim" x="180" y="62" text-anchor="middle">step 0.5</text>
+  <text class="dim" x="420" y="62" text-anchor="middle">step 1</text>
+</svg>
+<p class="dim">A machine with 3 binary digits. Four values in each range. The step doubles each
+time the value passes a power of two.</p>
+
+<p>Between 1 and 2 the values are <span class="n">1.00, 1.01, 1.10, 1.11</span> in binary, which
+are 1, 1.25, 1.5, 1.75. The last of the 3 digits sits two places after the point, so it is worth
+<span class="n">2⁻² = 0.25</span>. Between 2 and 4 the point has moved one place right, the last
+digit is worth <span class="n">2⁻¹ = 0.5</span>, and the step has doubled.</p>
+
+<p>Now 53 digits. Between 1 and 2, an <code>f64</code> is a 1, the point, then 52 more binary
+digits:</p>
+<div class="wide">
+<table>
+  <tr><td class="l">1.0</td><td class="l">1.0000000000000000000000000000000000000000000000000000</td></tr>
+  <tr><td class="l">its neighbour above</td><td class="l">1.0000000000000000000000000000000000000000000000000001</td></tr>
+</table>
+</div>
+<p>The last digit sits 52 places after the point, so it is worth <span class="n">2⁻⁵²</span>.
+That is the step at 1:</p>
+<p class="n">2⁻⁵² = 0.000000000000000222… = 2.220446049250313e-16</p>
+<p>Rust has a name for exactly this number: <code>f64::EPSILON</code>. It is the step at 1, and
+at every value from 1 up to 2. It is <em>not</em> the step anywhere else. Dawson's article calls
+the same thing in 32-bit floats <code>FLT_EPSILON</code>.</p>
+
+<p>Moving up past 2 the point shifts one place and the step doubles. Moving down past 1 it
+halves. Each range runs from one power of two up to the next:</p>
+<table>
+  <tr><th class="l">range</th><th class="l">step</th><th class="l">in decimal, about</th></tr>
+  <tr><td class="l">0.25 up to 0.5</td><td class="l">2⁻⁵⁴</td><td class="l">5.55e-17</td></tr>
+  <tr><td class="l">0.5 up to 1</td><td class="l">2⁻⁵³</td><td class="l">1.11e-16</td></tr>
+  <tr><td class="l">1 up to 2</td><td class="l">2⁻⁵²</td><td class="l">2.22e-16</td></tr>
+  <tr><td class="l">2 up to 4</td><td class="l">2⁻⁵¹</td><td class="l">4.44e-16</td></tr>
+  <tr><td class="l">4 up to 8</td><td class="l">2⁻⁵⁰</td><td class="l">8.88e-16</td></tr>
+  <tr><td class="l">1024 up to 2048</td><td class="l">2⁻⁴²</td><td class="l">2.27e-13</td></tr>
+</table>
+
+<div class="box">
+<p><b>The step of an f64, by hand.</b> Given a positive value <span class="n">x</span>:</p>
+<ol>
+  <li>Find the power of two at or below it: <span class="n">2ᵉ ≤ x &lt; 2ᵉ⁺¹</span>.</li>
+  <li>The step at <span class="n">x</span> is <span class="n">2ᵉ⁻⁵²</span>.</li>
+</ol>
+<p>Example: <span class="n">x = 6</span>. <span class="n">4 ≤ 6 &lt; 8</span>, so
+<span class="n">e = 2</span>, and the step is <span class="n">2²⁻⁵² = 2⁻⁵⁰</span>.</p>
+<p>A negative value has the same step as its positive twin.</p>
+</div>
+
+<div class="do"><b>Do</b>
+<p>Each step is <span class="n">2ᵏ</span>. Type <span class="n">k</span>.<br>
+step at <span class="n">1.5</span>: k = <input class="q" data-a="-52" data-tol="0"> &nbsp;
+step at <span class="n">3</span>: k = <input class="q" data-a="-51" data-tol="0"><br>
+step at <span class="n">0.3</span>: k = <input class="q" data-a="-54" data-tol="0"> &nbsp;
+step at <span class="n">1000</span>: k = <input class="q" data-a="-43" data-tol="0"><br>
+step at <span class="n">2⁵³</span> (about nine thousand million million): k =
+<input class="q" data-a="1" data-tol="0"></p>
+<details><summary>What does that last answer mean for whole numbers? Decide, then open.</summary>
+<p>At <span class="n">2⁵³</span> the step is 2, so the odd whole numbers above it cannot be
+held. <code>9007199254740992.0 + 1.0 == 9007199254740992.0</code> is true in Rust. It is the
+3-digit machine's <span class="n">100 + 0.4</span> again.</p></details>
+</div>
+
+<p class="dim">One detail, for honesty: exactly at a power of two, the neighbour <em>below</em>
+is half a step away, because it belongs to the range underneath. Nothing on this page needs it.
+Other texts call the step a "ULP", for "unit in the last place". It is the same thing.</p>
+
+<h3>See it on your machine</h3>
+<p>Rust can hand you a neighbour directly. <code>x.next_up()</code> returns the neighbour above
+<code>x</code>, and <code>x.next_down()</code> the one below.</p>
+<pre><code>println!("{:e}", 1.0f64.next_up() - 1.0);
+println!("{:e}", 1000.0f64.next_up() - 1000.0);
+println!("{}", f64::EPSILON == 1.0f64.next_up() - 1.0);</code></pre>
+<p>Predict the three lines from the table before you run them. The second is
+<span class="n">2ᵏ</span> for the <span class="n">k</span> you typed for 1000.</p>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>4. Why 0.1 + 0.2 misses 0.3</h2>
+
+<p>On the 3-digit decimal machine, <span class="n">1/3</span> could not be held, because
+<span class="n">0.333…</span> never ends in decimal. In binary the numbers that never end are
+different ones. <span class="n">0.5</span>, <span class="n">0.25</span> and
+<span class="n">0.75</span> are sums of powers of two, so an <code>f64</code> holds them exactly
+and the first sum in section 1 is exact. <span class="n">0.1</span>, <span class="n">0.2</span>
+and <span class="n">0.3</span> never end in binary. Each one is stored as the nearest value the
+machine can hold:</p>
+<table>
+  <tr><th class="l">you write</th><th class="l">the f64 holds</th></tr>
+  <tr><td class="l">0.3</td><td class="l">0.299999999999999988898…</td></tr>
+  <tr><td class="l">0.1 + 0.2, after rounding the sum</td><td class="l">0.300000000000000044409…</td></tr>
+</table>
+<p>These two are <b>neighbours</b>. The true <span class="n">0.3</span> lies between them. The
+literal <code>0.3</code> rounded down to one; the sum of the two stored values rounded up to the
+other.</p>
+
+<div class="do"><b>Do</b>
+<p>You typed the step at 0.3 as <span class="n">2ᵏ</span> above. On a calculator, that step in
+decimal is <span class="n">5.55e-17</span>. Compare it with the third line of your run in
+section 1.<br>
+The gap between <code>0.1 + 0.2</code> and <code>0.3</code>, counted in steps:
+<input class="q" data-a="1" data-tol="0"></p>
+</div>
+
+<p>That is where <span class="n">5.551115123125783e-17</span> comes from. It is
+<span class="n">2⁻⁵⁴</span>, one step at 0.3, and you can now compute it without running
+anything.</p>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>5. The same thing in your scaler</h2>
+
+<p>Your sheet, case 1, column <span class="n">1, 1, 5, 5</span>: you checked that the sum of
+<span class="n">z²</span> is 3, the number you typed in section 0. On paper it is exactly 3.
+To check this page I ran a plain scaler on that column in <code>f64</code>. It held:</p>
+<table>
+  <tr><td class="l">σ</td><td class="l">2.3094010767585029…</td></tr>
+  <tr><td class="l">z of 5</td><td class="l">0.86602540378443871…</td></tr>
+  <tr><td class="l">sum of the four z²</td><td class="l">3.0000000000000004</td></tr>
+  <tr><td class="l">(sum of z²) − 3</td><td class="l">4.440892098500626e-16</td></tr>
+</table>
+
+<div class="do"><b>Do</b>
+<p>Find the step at 3 in the table of section 3. The gap between the program's sum and your
+sheet's 3, counted in steps: <input class="q" data-a="1" data-tol="0"></p>
+</div>
+
+<p>A correct scaler, measured against a correct sheet, with <code>assert_eq!(sum, 3.0)</code>:
+the test fails. The scaler is right, the sheet is right, and the comparison is wrong. Your own
+scaler may land on 3 exactly or one step to either side, depending on the order you write the
+operations in. All of those are correct programs. A test that accepts one and rejects the
+others is testing the order of operations, not the scaler.</p>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>6. What the step buys: the first line of Dawson's function</h2>
+
+<p>The obvious repair for <code>==</code> is a fixed allowance: call two numbers equal when their
+gap is at most some small constant. Take <span class="n">1e-15</span>, which is
+<span class="n">0.000000000000001</span>, and try it at two sizes of number.</p>
+
+<div class="do"><b>Do</b>
+<p>Use the table: the step at 1 is <span class="n">2.22e-16</span>, the step at 1000 is
+<span class="n">1.14e-13</span>.<br>
+How many <code>f64</code> values <em>above</em> <span class="n">1.0</span> lie within
+<span class="n">1e-15</span> of it: <input class="q" data-a="4" data-tol="0"><br>
+How many <code>f64</code> values above <span class="n">1000.0</span> lie within
+<span class="n">1e-15</span> of it: <input class="q" data-a="0" data-tol="0"></p>
+</div>
+
+<p>Near 1 the allowance forgives a few steps of rounding, which is what it was for. Near 1000 it
+forgives nothing: no other value is that close, so the "almost equal" test has silently turned
+back into <code>==</code>. Near <span class="n">0.000001</span> the same constant would forgive
+millions of steps and pass real bugs. One constant cannot be right at every size, because the
+step is not one size.</p>
+
+<p>So the allowance has to be measured in steps, and the step grows with the number. That is the
+reason the middle of Dawson's function multiplies its allowance by the larger of the two numbers
+being compared: it is building "a few steps at this size" out of the numbers themselves. In his
+words, "For numbers larger than 2.0 the gap between floats grows larger", and "you should always
+compare the difference to the larger of the two numbers." His "gap between floats" and "adjacent
+floats" are your step and your neighbours.</p>
+
+<div class="box">
+<p><b>What you have now.</b> A value's <b>neighbours</b> are the nearest values an
+<code>f64</code> can hold on each side. The <b>step</b> is the distance to the neighbour above:
+<span class="n">2ᵉ⁻⁵²</span> where <span class="n">2ᵉ ≤ x &lt; 2ᵉ⁺¹</span>. A result that falls
+between two neighbours is rounded to the nearer one, after every operation. So two correct
+computations of the same quantity can end on different neighbours.</p>
+<p><b>What is still open,</b> and belongs to the next lessons: how many steps apart a correct
+program can end up after many operations; why the multiply-by-the-larger rule breaks when the
+expected answer is 0, which is the other half of Dawson's function; and the separate, much
+larger gap that comes from your sheet being written to 2 decimals. After those, you sign the
+rule for <code>test_scaler</code>.</p>
+</div>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>7. Read, then come back</h2>
+
+<p><b>Primary source for this lesson:</b> Fabien Sanglard,
+<a href="https://www.fabiensanglard.net/floating_point_visually_explained/">"Floating Point
+Visually Explained"</a>. About 650 words and five pictures. Read all of it; it is within reach
+now. Three things to hold while reading:</p>
+<ul>
+  <li>He uses the 32-bit float, which keeps 24 binary digits. Your <code>f64</code> keeps 53.
+      The idea is identical.</li>
+  <li>His <b>window</b> is a range between two powers of two, a row of the table in section 3.</li>
+  <li>He divides a window into <span class="n">2²³</span> buckets. The width of one bucket is
+      the step. For an <code>f64</code> a window has <span class="n">2⁵²</span> buckets.</li>
+</ul>
+<p>Then reread one section of Dawson, and only one:
+<a href="https://randomascii.wordpress.com/2012/02/25/comparing-floating-point-numbers-2012-edition/">"Epsilon
+comparisons"</a>. It makes the argument of section 6 with <code>FLT_EPSILON</code>, the step at
+1 for a 32-bit float. Tell me whether it reads differently now.</p>
+
+<h3>Next time, from memory</h3>
+<p>The next lesson opens with these. No answers here.</p>
+<ol>
+  <li>What is the step at 5, as a power of two?</li>
+  <li>Why does <code>0.5 + 0.25 == 0.75</code> hold and <code>0.1 + 0.2 == 0.3</code> not?</li>
+  <li>A test allows a gap of <span class="n">1e-15</span>. At what size of number does it become
+      <code>==</code>?</li>
+</ol>
+
+<h2>Sources</h2>
+<p class="dim">Cited so you can trust the page. Every number on it was recomputed with
+<code>rustc 1.100.1</code> on 2026-12-14. Rust standard library, primitive type
+<a href="https://doc.rust-lang.org/std/primitive.f64.html"><code>f64</code></a>:
+<code>MANTISSA_DIGITS</code> is 53, <code>EPSILON</code> is 2.220446049250313e-16, the difference
+between 1.0 and the next larger value; <code>next_up</code> and <code>next_down</code>, stable
+since 1.86. Bruce Dawson, "Comparing Floating Point Numbers, 2012 Edition", sections "Epsilon
+comparisons" and "Relative epsilon comparisons": the two quotations in section 6. Fabien
+Sanglard, "Floating Point Visually Explained", 2017: windows and buckets.</p>
+
+<div id="score"></div>
+
+<script src="../assets/check.js"></script>
+</body>
+</html>
