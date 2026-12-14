@@ -23,6 +23,30 @@ const MAP_PRIVATE: core::ffi::c_int = 0x02;
 const MAP_ANON: core::ffi::c_int = 0x1000;
 const MAP_FAILED: *mut core::ffi::c_void = (-1isize) as *mut core::ffi::c_void;
 
+fn debug_platform_initialize_platform_memory() -> PlatformMemory {
+    let storage_size = megabytes!(1) + kilobytes!(64);
+    let mut buffer = unsafe {
+        mmap(
+            core::ptr::null_mut(),
+            storage_size,
+            PROT_READ | PROT_WRITE,
+            MAP_PRIVATE | MAP_ANON,
+            -1,
+            0,
+        )
+    };
+    let mut numbers_arena = MemoryArena {
+        base: buffer as _,
+        size: storage_size,
+        used: 0,
+    };
+    PlatformMemory {
+        read_entire_file_stub: Some(debug_platform_read_entire_file),
+        free_file_memory_stub: Some(debug_platform_free_file_memory),
+        numbers_arena,
+    }
+}
+
 fn debug_platform_read_entire_file(filename: &str) -> Option<(core::ptr::NonNull<()>, usize)> {
     debug_assert!(filename.ends_with('\0'));
     let mut result = None;
