@@ -32,6 +32,28 @@ const OPEN_EXISTING: DWORD = 3;
 
 const INVALID_HANDLE_VALUE: *mut core::ffi::c_void = -1isize as _;
 
+fn debug_platform_initialize_platform_memory() -> PlatformMemory {
+    let storage_size = megabytes!(1) + kilobytes!(64);
+    let mut buffer = unsafe {
+        VirtualAlloc(
+            core::ptr::null_mut(),
+            storage_size,
+            MEM_RESERVE | MEM_COMMIT,
+            PAGE_READWRITE,
+        )
+    };
+    let mut numbers_arena = MemoryArena {
+        base: buffer as _,
+        size: storage_size,
+        used: 0,
+    };
+    PlatformMemory {
+        read_entire_file_stub: Some(debug_platform_read_entire_file),
+        free_file_memory_stub: Some(debug_platform_free_file_memory),
+        numbers_arena,
+    }
+}
+
 fn debug_platform_read_entire_file(filename: &str) -> Option<(core::ptr::NonNull<()>, usize)> {
     debug_assert!(filename.ends_with('\0'));
     let mut result = None;
