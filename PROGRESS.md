@@ -24,7 +24,9 @@ Rules and sources for whoever teaches me are in `AGENTS.md`.
   finished on 2026-12-17; the teacher did not see the boxes. It signs nothing. No test, no
   code. After it I reread Dawson and asked three questions (see *Questions answered from
   memory*). On 2026-12-17 I asked what is under the machine. A lesson on the bit layout
-  was written and I dropped it the same day, not done.
+  was written and I dropped it the same day, not done. Lesson 2 is
+  `lessons/0003-the-gap.html` (the machine gap after many operations, and the sheet gap of
+  0.005), written 2026-12-17. Not done. It signs nothing.
 
 ## Code that works
 

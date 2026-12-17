@@ -19,7 +19,7 @@
 - [Code: `listing_0172_reference_haversine.cpp` by Casey Muratori (Computer, Enhance!, Part 4)](https://github.com/cmuratori/computer_enhance/blob/main/perfaware/part4/listing_0172_reference_haversine.cpp)
   `ApproxAreEqual`, lines 57-67: one fixed allowance, `Diff > -Epsilon && Diff < Epsilon` with `Epsilon = 0.00000001f`, and a comment on what the allowance trades. Read 2026-12-14. Use for: a practitioner choosing an absolute tolerance because the size of the answers is known. The video it belongs to, ["Reference Haversine Code"](https://www.computerenhance.com/p/reference-haversine-code), is for paid subscribers.
 - [Code: `listing_0175_math_check.cpp` by Casey Muratori (same course)](https://github.com/cmuratori/computer_enhance/blob/main/perfaware/part4/listing_0175_math_check.cpp)
-  Tables of reference answers written to about 70 digits, and a tester that records the largest and the average `fabs(Expected - Output)` and the input where the largest occurred. Read 2026-12-14. Use for: measuring the gap against a trusted reference before choosing an allowance.
+  Tables of reference answers written to about 70 digits, and a tester that records the largest and the average `fabs(Expected - Output)` and the input where the largest occurred. Read 2026-12-14. Use for: measuring the gap against a trusted reference before choosing an allowance. Assigned in lesson 0003: lines 19–27 (`math_test_result`) and 229–241 (the gap and the largest gap), pinned 2026-12-17.
 
 ## Wisdom (Communities)
 

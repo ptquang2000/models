@@ -28,8 +28,7 @@
   numbers before Dawson's code: 1.0 → 4607182418800017408, next_up → …409; 1.5 to 3.0 is
   2⁵² steps by integer minus, 1.5 by float minus; opposite signs break it. He said "comparing
   to 0 is useless": correct it to "the relative and ULP rules are useless at 0".
-- The local rustc is 1.99.1 on 2026-12-17; the page cites 1.100.1. Check which before the
-  next page cites a version.
+- The local rustc is 1.99.1 on 2026-12-17; lesson 0002 cites 1.100.1, lesson 0003 cites 1.99.1.
 - 2026-12-17 follow-up: he believed `x` is a power of two, so `x × EPSILON` would be "the same value
   as the larger one". Section 3's box and section 6 now write `x = m × 2ᵉ`, `1 ≤ m < 2`. Teach the
   significand `m` with numbers in 0004 before any bit layout. He also asked why Dawson does not combine
@@ -39,3 +38,9 @@
   fraction and subtracts 52 from the exponent field; one `fmul`) was written as 0003 and he said "drop
   lesson 3" the same day. Reason not given. The file is deleted. The next lesson takes number 0003.
   Do not reuse the bit layout unless he asks again.
+- 2026-12-17: lesson 0003 (`lessons/0003-the-gap.html`) written. Two gaps: the machine gap grows with
+  operations (0.1 summed 10/100/1000 times: 1, 11, 99 steps) and the sheet gap (2 decimals, step 0.01,
+  at most 0.005 when the sheet rounds once). Uses his case 3 (2.16 → gap 0.0051, 2.17 → 0.0049). He
+  classifies each sheet number as kind 1 (exact) or kind 2 (rounded). It ends with a paper question for
+  0004: an expected 0 and a program value of 1e-16 under `larger * EPSILON` (it rejects). Next: 0004
+  Dawson's function line by line, with `to_bits` ordering first; then 0005 he signs.

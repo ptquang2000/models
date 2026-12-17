@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The gap a correct program shows</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body data-key="lesson-gap-">
+
+<h1>The gap a correct program shows</h1>
+<p class="dim">Floating-point comparison, lesson 2 of about 4. Follows
+<a href="0002-the-step.html">the step</a>. One page, about 25 minutes. It signs nothing.</p>
+
+<p><b>Why this lesson:</b> an "almost equal" function asks one question: <em>is this gap
+rounding, or is it a bug?</em> Lesson 0002 gave you the size of one rounding: at most one step.
+Your test is not one rounding. It faces two other gaps, and both are larger:</p>
+<ol>
+  <li>the gap after <em>many</em> operations, each of which rounds;</li>
+  <li>the gap from your <em>sheet</em>, which you wrote to 2 decimals.</li>
+</ol>
+<p><b>At the end of this page</b> you can take any expected number on your scaler sheet and say
+which of the two gaps it faces, and how large that gap can be. That is the fact the rule you
+sign later must fit.</p>
+
+<p><b>What this page assumes:</b> lesson 0002 (neighbours, the step,
+<span class="n">2ᵉ⁻⁵²</span>), your scaler sheet <code>lessons/scaler.typ</code>, and rounding
+a decimal to 2 places. Nothing else. If a word stops you and the page did not explain it first,
+the page is wrong: tell me the word. Ask me anything else that is unclear, at any point.</p>
+
+<p class="dim">How the boxes work: as before. Work on paper, type the number, green or red.</p>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>0. From memory</h2>
+<p>No looking at lesson 0002.</p>
+<div class="do"><b>Do</b>
+<p>The step at <span class="n">5</span> is <span class="n">2ᵏ</span>. k =
+<input class="q" data-a="-50" data-tol="0"><br>
+A test allows a gap of <span class="n">1e-15</span>. From which power of two upward does it
+accept no neighbour at all, so that it acts as <code>==</code>?
+<input class="q" data-a="8" data-tol="0"></p>
+<p>On paper, in one sentence: why does <code>0.5 + 0.25 == 0.75</code> hold and
+<code>0.1 + 0.2 == 0.3</code> not?</p>
+<details><summary>Written it? Open to compare.</summary>
+<p>0.5, 0.25 and 0.75 are sums of powers of two, so an <code>f64</code> holds each one exactly
+and the sum needs no rounding. 0.1, 0.2 and 0.3 never end in binary, so each is stored as a
+neighbour of the true value, and the sum lands one step away from the stored 0.3.</p></details>
+</div>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>1. More operations, more steps</h2>
+
+<p>Each operation rounds its result to the nearer of two neighbours. The true result lies
+somewhere between them, so the nearer one is at most <b>half a step</b> away. One operation:
+at most half a step. The next operation starts from that rounded value and rounds again. The
+small errors can add up, or they can cancel. Two runs show how far they go.</p>
+
+<pre><code>let mut s = 0.0f64;
+for _ in 0..N { s += 0.1; }
+println!("{:?}", s);</code></pre>
+
+<p>On paper, 0.1 added N times is exactly <span class="n">N / 10</span>. With
+<code>rustc 1.99.1</code> on this machine:</p>
+<table>
+  <tr><th>N</th><th>paper</th><th class="l">the f64 held</th><th class="l">gap</th></tr>
+  <tr><td>10</td><td>1</td><td class="l">0.9999999999999999</td><td class="l">1.11e-16</td></tr>
+  <tr><td>100</td><td>10</td><td class="l">9.99999999999998</td><td class="l">1.95e-14</td></tr>
+  <tr><td>1000</td><td>100</td><td class="l">99.9999999999986</td><td class="l">1.41e-12</td></tr>
+</table>
+<p>Change <code>N</code> in your own scratch file and check one row.</p>
+
+<p>To count a gap in steps, divide it by the step at the program's result. For
+<span class="n">N = 10</span> the result is just below 1, in the range 0.5 up to 1, where the
+step is <span class="n">2⁻⁵³ = 1.11e-16</span>. The gap is 1 step.</p>
+
+<div class="do"><b>Do</b>
+<p>For <span class="n">N = 100</span>: the step at <span class="n">9.99…</span> is
+<span class="n">2ᵏ</span>, k = <input class="q" data-a="-49" data-tol="0">.
+In decimal that is <span class="n">1.78e-15</span>. The gap, in steps:
+<input class="q" data-a="11" data-tol="0.5"><br>
+For <span class="n">N = 1000</span>: the step at <span class="n">99.99…</span> is
+<span class="n">2ᵏ</span>, k = <input class="q" data-a="-46" data-tol="0">.
+In decimal that is <span class="n">1.42e-14</span>. The gap, in steps:
+<input class="q" data-a="99" data-tol="1"></p>
+</div>
+
+<p>Ten additions: 1 step. A thousand: about a hundred steps. The program is correct every
+time. A correct program's gap is not "one step"; it grows with the number of operations. Your
+scaler on <span class="n">1, 1, 5, 5</span> does a few dozen operations, and lesson 0002
+section 5 measured its sum of <span class="n">z²</span>: 1 step from 3.</p>
+
+<p>How many steps a given program can show is a hard question in general, and it is outside
+this course. The practical answer is to <b>measure</b>: run the program on cases whose true
+answers you know, and record the largest gap you see. Casey Muratori's math tester does exactly
+that (see section 5).</p>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>2. Your sheet is a machine too</h2>
+
+<p>Two cases from your sheet, side by side, with what the <code>f64</code> scaler held:</p>
+<table>
+  <tr><th class="l">sheet</th><th class="l">you wrote</th><th class="l">the f64 held</th></tr>
+  <tr><td class="l">case 2, <span class="n">σ</span> of 1, 1, 3, 5, 5</td><td class="l">2</td><td class="l">2.0</td></tr>
+  <tr><td class="l">case 2, z of 5</td><td class="l">1</td><td class="l">1.0</td></tr>
+  <tr><td class="l">case 1, <span class="n">σ</span> of 1, 1, 5, 5</td><td class="l">2.31</td><td class="l">2.309401076758503</td></tr>
+  <tr><td class="l">case 1, z of 5</td><td class="l">0.87</td><td class="l">0.8660254037844387</td></tr>
+</table>
+
+<p>Case 2 matches exactly: <span class="n">σ = √4 = 2</span>, and every step of that
+computation lands on a value an <code>f64</code> holds. Case 1 does not, and its gap is huge
+next to a step.</p>
+
+<div class="do"><b>Do</b>
+<p>The gap between the sheet's <span class="n">0.87</span> and the program's z of 5, to 4
+decimals: <input class="q" data-a="0.0040" data-tol="0.0001"><br>
+The step at 0.87 is <span class="n">1.11e-16</span>. That gap is about
+<span class="n">10ᵏ</span> steps. k = <input class="q" data-a="13" data-tol="0"></p>
+</div>
+
+<p>Ten million million steps is not the machine's rounding. It is your sheet's rounding. Look at
+the sheet as a machine, the way lesson 0002 looked at the 3-digit machine. Writing to 2
+decimals means the sheet can hold 0.86, 0.87, 0.88, and nothing between them. Its step is
+<span class="n">0.01</span>. When you write the true z, <span class="n">0.866025…</span>, you
+store the nearer neighbour, <span class="n">0.87</span>. Same rule as the <code>f64</code>, so
+the same bound: at most half a step.</p>
+
+<div class="do"><b>Do</b>
+<p>The largest gap between a true value and that value written to 2 decimals:
+<input class="q" data-a="0.005" data-tol="0.0001"><br>
+Case 4, the leak pair: the program's z of 8 is <span class="n">1.3333333333333333</span>, and
+you wrote <span class="n">1.33</span>. The gap, to 4 decimals:
+<input class="q" data-a="0.0033" data-tol="0.0001"></p>
+</div>
+
+<p>So the two gaps differ in kind, not only in size. The machine gap is counted in steps of the
+<code>f64</code> and depends on how many operations ran. The sheet gap is counted in the sheet's
+step, <span class="n">0.01</span>, and is at most <span class="n">0.005</span> however many
+operations ran. When both are present, the sheet gap is larger by about ten million million
+times, and the machine gap disappears inside it.</p>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>3. A sheet that rounds in the middle</h2>
+
+<p>The bound of 0.005 holds only if the sheet rounds <em>once</em>, at the end. Your own record
+has a case where it did not. Case 3, the z of the test value 8 with the case 1 fit:
+<span class="n">z = (8 − 3) / σ</span>. The <code>f64</code> scaler held
+<span class="n">2.165063509461097</span>. Two ways to work it on paper:</p>
+
+<div class="do"><b>Do</b>
+<p>Divide by the sheet's rounded <span class="n">σ = 2.31</span>: <span class="n">5 / 2.31</span>
+to 4 decimals: <input class="q" data-a="2.1645" data-tol="0.00006"><br>
+Round that to 2 decimals: <input class="q" data-a="2.16" data-tol="0.0001"><br>
+Its gap from the program's <span class="n">2.165064</span>, to 4 decimals:
+<input class="q" data-a="0.0051" data-tol="0.0001"><br>
+Divide by the full <span class="n">σ = 2.309401…</span> instead, round only at the end, and the
+sheet reads 2.17. Its gap from the program, to 4 decimals:
+<input class="q" data-a="0.0049" data-tol="0.0001"><br>
+Which of the two sheets stays within 0.005? Type the value it wrote:
+<input class="q" data-a="2.17" data-tol="0.0001"></p>
+</div>
+
+<p>On 2026-12-09 you first wrote 2.16, and corrected it to 2.17 on the second check. Both are
+honest arithmetic. Only one keeps the gap inside the bound that a test could use. A sheet that
+rounds in the middle adds a rounding at each place it does so, the same way the loop in section
+1 did. So a number on a sheet carries its gap with it, and the gap depends on <em>how</em> the
+sheet got the number.</p>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>4. Each number on your sheet</h2>
+
+<p>Every expected number on <code>lessons/scaler.typ</code> is one of two kinds:</p>
+<ul>
+  <li class="def"><b>Kind 1, exact on paper:</b> the sheet holds the true value, such as 3 or
+      −1. The only gap is the machine's: a few steps for a short program like the scaler.</li>
+  <li class="def"><b>Kind 2, rounded on paper:</b> the sheet holds the true value written to 2
+      decimals, rounded once at the end. The gap is the sheet's: at most 0.005.</li>
+</ul>
+
+<div class="do"><b>Do</b>
+<p>Type 1 or 2 for each number on your sheet.</p>
+<table>
+  <tr><th class="l">case</th><th class="l">number</th><th>kind</th></tr>
+  <tr><td class="l">1</td><td class="l">μ = 3</td><td><input class="q" data-a="1" data-tol="0"></td></tr>
+  <tr><td class="l">1</td><td class="l">σ = 2.31</td><td><input class="q" data-a="2" data-tol="0"></td></tr>
+  <tr><td class="l">1</td><td class="l">sum of z² = 3</td><td><input class="q" data-a="1" data-tol="0"></td></tr>
+  <tr><td class="l">2</td><td class="l">z = −1</td><td><input class="q" data-a="1" data-tol="0"></td></tr>
+  <tr><td class="l">4</td><td class="l">σ = 3</td><td><input class="q" data-a="1" data-tol="0"></td></tr>
+  <tr><td class="l">4</td><td class="l">z of 8 = 1.33</td><td><input class="q" data-a="2" data-tol="0"></td></tr>
+  <tr><td class="l">5</td><td class="l">σ of column 1 = 1.73</td><td><input class="q" data-a="2" data-tol="0"></td></tr>
+  <tr><td class="l">5</td><td class="l">z = 1.15</td><td><input class="q" data-a="2" data-tol="0"></td></tr>
+</table>
+<p>One kind-1 number on the sheet makes a third case: case 1, sum of
+<span class="n">z</span> = 0. The program held exactly 0 this time. Write on paper: if it had
+held <span class="n">1e-16</span> instead, would the rule of lesson 0002 section 6, an
+allowance of <code>larger * f64::EPSILON</code>, accept it? Bring the answer to the next
+lesson.</p>
+</div>
+
+<div class="box">
+<p><b>What you have now.</b> A correct program misses its true answer by some count of
+<code>f64</code> steps. The count grows with the number of operations: 1 step after 10
+additions, 99 after 1000 in the run above, 1 for the scaler's sum of
+<span class="n">z²</span>. A number written to 2 decimals misses the true value by up to
+<span class="n">0.005</span>, if the sheet rounds only at the end. Your sheet holds both kinds
+of number, so <code>test_scaler</code> faces two gaps that differ by about
+<span class="n">10¹³</span> steps.</p>
+<p><b>What is still open:</b> one allowance or two; a sheet with more decimals, or with exact
+values only; and what happens when the expected answer is 0. You decide these when you sign the
+rule. Do not decide them yet.</p>
+</div>
+
+<!-- ------------------------------------------------------------------ -->
+<h2>5. Read, then come back</h2>
+
+<p><b>Primary source for this lesson:</b> Casey Muratori,
+<a href="https://github.com/cmuratori/computer_enhance/blob/main/perfaware/part4/listing_0175_math_check.cpp"><code>listing_0175_math_check.cpp</code></a>,
+lines 19–27 and 229–241. About 25 lines of C++. It compares a function's output with a
+reference answer written to about 70 digits, and records the largest
+<code>fabs(Expected - Output)</code> and the input where it occurred. Two things to hold while
+reading:</p>
+<ul>
+  <li>His reference answers are kind 1 to many more digits than an <code>f64</code> holds, so
+      the only gap he measures is the machine's. Your 2-decimal sheet could not do that job.</li>
+  <li>He records the largest gap and does not judge it. Measuring comes before choosing an
+      allowance.</li>
+</ul>
+
+<h3>Next time, from memory</h3>
+<p>The next lesson opens with these. No answers here.</p>
+<ol>
+  <li>A sheet is written to 3 decimals and rounds only at the end. What is the largest gap it
+      can show?</li>
+  <li>Which shows more steps of gap, a correct sum of 4 numbers or a correct sum of 1000? Why?</li>
+  <li>Why did 2.16 miss the bound of 0.005, when 2.17 did not?</li>
+</ol>
+
+<h2>Sources</h2>
+<p class="dim">Cited so you can trust the page. Every number on it was recomputed with
+<code>rustc 1.99.1</code> on 2026-12-17, with a two-pass scaler that divides by
+<span class="n">n − 1</span> (my scratch file, not your code). Casey Muratori, Computer,
+Enhance!, Part 4, <code>listing_0175_math_check.cpp</code>: struct
+<code>math_test_result</code>, lines 19–27; the gap and the largest gap, lines 229–241. Rust
+standard library, primitive type <a href="https://doc.rust-lang.org/std/primitive.f64.html"><code>f64</code></a>:
+<code>next_up</code>, used to find each step. Your own record, <code>PROGRESS.md</code>: case 3
+first written as 2.16 on 2026-12-09.</p>
+
+<div id="score"></div>
+
+<script src="../assets/check.js"></script>
+</body>
+</html>
