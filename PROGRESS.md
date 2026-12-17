@@ -20,8 +20,11 @@ Rules and sources for whoever teaches me are in `AGENTS.md`.
   first lesson for it on 2026-12-14 (in git history at `e10eee5`). I have read Bruce Dawson,
   "Comparing Floating Point Numbers, 2012 Edition", and the purpose of its algorithm has not
   landed. Being taught again from the start under `MISSION.md`: lesson 1 is
-  `lessons/0002-the-step.html` (neighbours and the step), written 2026-12-14, not yet done by
-  me. It signs nothing. No test, no code.
+  `lessons/0002-the-step.html` (neighbours and the step), written 2026-12-14. I reported it
+  finished on 2026-12-17; the teacher did not see the boxes. It signs nothing. No test, no
+  code. After it I reread Dawson and asked three questions (see *Questions answered from
+  memory*). On 2026-12-17 I asked what is under the machine. A lesson on the bit layout
+  was written and I dropped it the same day, not done.
 
 ## Code that works
 
@@ -97,6 +100,11 @@ Scaler hand cases, `lessons/scaler.typ`, checked twice on 2026-12-09 against `n 
 | §1.2 problem 3, p. 19: vectors at 0°, 90°, 180° to `w`, with the dot products | 2026-11-30 | pass, twice |
 | §1.3 problem 1, p. 29: the three dot products (row of `S`)·`x` | 2026-12-04 | pass, after fails on 2026-12-01 and 2026-12-03 |
 | ISL §2.2, p. 27: why estimate performance on unseen data | 2026-11-24 | pass, after a 2-point line example |
+| Dawson 2012, after lesson 0002: what the article argues | 2026-12-17 | half. Right: the allowance must scale with the larger input. Wrong: "comparing to 0 is useless". Only the relative and ULP rules fail at 0; the article uses an absolute allowance there |
+| My question: does the integer minus in the ULP rule differ from the float minus? | 2026-12-17 | asked, answered by the teacher: float minus gives a distance, integer minus on `to_bits` gives a count of steps. Not yet shown back |
+| My question: why does scaling by the larger number work when the step changes per range? | 2026-12-17 | asked, answered: `x × EPSILON` is 1 to 2 steps at every `x`. Section 6 of lesson 0002 now shows it. Not yet shown back |
+| Follow-up: is `x × EPSILON` the same size as `x`? Why not combine the relative and ULP rules? | 2026-12-17 | asked. Showed a gap: I took `x` to be a power of two. Answered with `x = m × 2ᵉ`, so `x × 2⁻⁵²` is `m` steps. Relative and ULP rules are the same test in two units; Dawson pairs each with an absolute check, not with each other. Not yet shown back |
+| From memory: write 1000 as `m × 2ᵉ`; how many steps is `1000 × EPSILON`? | 2026-12-17 | pass on the third try: `m = 1.95`, so `1000 = 1.95 × 2⁹` and `1000 × EPSILON` is 1.95 steps. First "0.20 × 2⁻⁴³", then "0.19": likely a decimal point one place off (0.195). Cause not confirmed by me |
 
 ## Gaps found and closed
 

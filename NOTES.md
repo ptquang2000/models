@@ -22,3 +22,20 @@
 - A plain scaler on `1, 1, 5, 5` gives a sum of z² of 3.0000000000000004, one step above his sheet's 3
   (my scratch run, not his code). His own scaler may differ by order of operations.
 - He asked for Casey Muratori's reference twice. It is the two listings in `RESOURCES.md`.
+- 2026-12-17, after lesson 0002: his questions were about the ULP integer subtraction and why
+  `max × EPSILON` fits every range. The second was a page defect; section 6 now has the
+  "allowance in steps" table (1 to 2 steps). Lesson 0004 must teach `to_bits` ordering with
+  numbers before Dawson's code: 1.0 → 4607182418800017408, next_up → …409; 1.5 to 3.0 is
+  2⁵² steps by integer minus, 1.5 by float minus; opposite signs break it. He said "comparing
+  to 0 is useless": correct it to "the relative and ULP rules are useless at 0".
+- The local rustc is 1.99.1 on 2026-12-17; the page cites 1.100.1. Check which before the
+  next page cites a version.
+- 2026-12-17 follow-up: he believed `x` is a power of two, so `x × EPSILON` would be "the same value
+  as the larger one". Section 3's box and section 6 now write `x = m × 2ᵉ`, `1 ≤ m < 2`. Teach the
+  significand `m` with numbers in 0004 before any bit layout. He also asked why Dawson does not combine
+  the relative and ULP rules: the answer is that they measure the same thing (1–2 steps against n steps).
+- 2026-12-17: after he found `m = 1.95` for 1000 he asked "what is actually under the machine". A
+  lesson on the bit layout (sign, exponent field with bias 1023, fraction; `x * EPSILON` leaves the
+  fraction and subtracts 52 from the exponent field; one `fmul`) was written as 0003 and he said "drop
+  lesson 3" the same day. Reason not given. The file is deleted. The next lesson takes number 0003.
+  Do not reuse the bit layout unless he asks again.

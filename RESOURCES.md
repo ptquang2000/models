@@ -9,7 +9,11 @@
 - [Docs: Rust standard library, primitive type `f64`](https://doc.rust-lang.org/std/primitive.f64.html)
   `EPSILON`, `next_up`, `next_down` (stable since 1.86), `total_cmp`, `is_nan`. Use for: any claim about what Rust does.
 - [Essay: "Exposing Floating Point" by Bartosz Ciechanowski](https://ciechanow.ski/exposing-floating-point/), with the tool [float.exposed](https://float.exposed)
-  The format bit by bit, and a page where each bit can be flipped. Use for: looking at one value's neighbours. Goes deeper into the bit layout than the mission needs.
+  The format bit by bit, and a page where each bit can be flipped. Use for: looking at one value's neighbours. Goes deeper into the bit layout than the mission needs. Checked 2026-12-17: sections Encoding, Discrete Space, Raw Integer Value, and Double cover the layout and the integer trick.
+- [Reference: "Double-precision floating-point format", Wikipedia](https://en.wikipedia.org/wiki/Double-precision_floating-point_format)
+  Sections "binary64" and "Exponent encoding": 1 / 11 / 52 bits, bias 1023, exponent fields 0 and 2047. Read 2026-12-17. Use for: citing the layout, if a lesson needs it.
+- [Article: "Tricks With the Floating-Point Format" by Bruce Dawson, 2012](https://randomascii.wordpress.com/2012/01/11/tricks-with-the-floating-point-format/)
+  The 32-bit layout read as an integer; the post before his comparison article. Checked 2026-12-17, about 1,100 words. Use for: the 32-bit layout read as an integer.
 - [Paper: "What Every Computer Scientist Should Know About Floating-Point Arithmetic" by D. Goldberg, 1991](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html)
   The standard account of rounding error. Dense. Use for: citing a rule; not reachable as reading yet.
 - [Code: `listing_0172_reference_haversine.cpp` by Casey Muratori (Computer, Enhance!, Part 4)](https://github.com/cmuratori/computer_enhance/blob/main/perfaware/part4/listing_0172_reference_haversine.cpp)

@@ -215,6 +215,9 @@ halves. Each range runs from one power of two up to the next:</p>
 </ol>
 <p>Example: <span class="n">x = 6</span>. <span class="n">4 ≤ 6 &lt; 8</span>, so
 <span class="n">e = 2</span>, and the step is <span class="n">2²⁻⁵² = 2⁻⁵⁰</span>.</p>
+<p>The step is a power of two. The value itself usually is not:
+<span class="n">6 = 1.5 × 2²</span>. Every <span class="n">x</span> is some number from 1 up to 2,
+times <span class="n">2ᵉ</span>.</p>
 <p>A negative value has the same step as its positive twin.</p>
 </div>
 
@@ -328,6 +331,29 @@ being compared: it is building "a few steps at this size" out of the numbers the
 words, "For numbers larger than 2.0 the gap between floats grows larger", and "you should always
 compare the difference to the larger of the two numbers." His "gap between floats" and "adjacent
 floats" are your step and your neighbours.</p>
+
+<h3>Why one multiplier fits every range</h3>
+<p>The step changes from range to range, so it is fair to ask how one rule can fit all of them.
+Take the allowance <code>x * f64::EPSILON</code> and count it in steps at <span class="n">x</span>:</p>
+<table>
+  <tr><th class="l">x</th><th class="l">step at x</th><th class="l">x × EPSILON</th><th>allowance, in steps</th></tr>
+  <tr><td class="l">1</td><td class="l">2⁻⁵²</td><td class="l">2.22e-16</td><td>1</td></tr>
+  <tr><td class="l">1.5</td><td class="l">2⁻⁵²</td><td class="l">3.33e-16</td><td>1.5</td></tr>
+  <tr><td class="l">1.99</td><td class="l">2⁻⁵²</td><td class="l">4.42e-16</td><td>1.99</td></tr>
+  <tr><td class="l">2</td><td class="l">2⁻⁵¹</td><td class="l">4.44e-16</td><td>1</td></tr>
+  <tr><td class="l">3</td><td class="l">2⁻⁵¹</td><td class="l">6.66e-16</td><td>1.5</td></tr>
+  <tr><td class="l">1000</td><td class="l">2⁻⁴³</td><td class="l">2.22e-13</td><td>1.95</td></tr>
+  <tr><td class="l">1024</td><td class="l">2⁻⁴²</td><td class="l">2.27e-13</td><td>1</td></tr>
+</table>
+<p>The step and the value grow together: when <span class="n">x</span> passes a power of two,
+both double. So their ratio stays inside one band. At the start of a range the allowance is 1
+step, and just before the next power of two it is almost 2 steps. With symbols: write
+<span class="n">x = m × 2ᵉ</span>, with <span class="n">1 ≤ m &lt; 2</span>. Then
+<span class="n">x × 2⁻⁵² = m × 2ᵉ⁻⁵² = m</span> steps. For <span class="n">6 = 1.5 × 2²</span>
+that is 1.5 steps. Multiplying by the larger
+number does not make the allowance exactly "n steps". It makes it "between n and 2n steps" at
+every size, and that is close enough. A fixed <span class="n">1e-15</span> was 4 steps at 1
+and 0 steps at 1000: no band at all.</p>
 
 <div class="box">
 <p><b>What you have now.</b> A value's <b>neighbours</b> are the nearest values an
