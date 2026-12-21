@@ -44,3 +44,17 @@
   classifies each sheet number as kind 1 (exact) or kind 2 (rounded). It ends with a paper question for
   0004: an expected 0 and a program value of 1e-16 under `larger * EPSILON` (it rejects). Next: 0004
   Dawson's function line by line, with `to_bits` ordering first; then 0005 he signs.
+- 2026-12-21, after lesson 0003: "a correct sum of" stopped him (now "two programs have no bug"), and
+  "half a step" was stated without numbers (section 2 now has the 0.862–0.868 table). He asked again why
+  `larger × EPSILON` and the integer ULP difference agree: fourth question on this point since 2026-12-17,
+  none shown back. Lesson 0004 opens there, with boxes: at one `x`, 1 step apart and 2 steps apart, both
+  rules. The local rustc is 1.100.1 again.
+- 2026-12-21, later: he showed back both units at 0.87 (integer minus = 3 steps; float rule rejects, 1.74 < 3),
+  first try, same day. He objected that only the relative rule had been explained: teach both sides of a
+  comparison, never assert one. `to_bits` landed as "a position in a line"; no bit layout was needed.
+  Lesson 0004 can take the positive case as known after one from-memory box, and spend itself on 0 and signs.
+- He read "the other adds 1000" as adding the number 1000. Write the noun after every count.
+- Lesson 0004 (`lessons/0004-the-zero.html`) written 2026-12-21: expected 0, the column 0.1, 0.2, 0.3 whose
+  z of 0.2 is −2.78e-16 in my scratch scaler, Dawson's `AlmostEqualRelativeAndAbs` line by line, the absolute
+  allowance as a floor. Verdict boxes use 1 = accept, 0 = reject. Next, 0005: he signs the rule (absolute
+  allowance, multiple of EPSILON, what to do with 2-decimal sheet numbers), with a Typst sheet.

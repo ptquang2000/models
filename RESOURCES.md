@@ -33,5 +33,6 @@ No preference about joining communities is recorded yet.
 ## Gaps
 
 - Casey Muratori has no article or free video on comparing floats. Checked 2026-12-14: the course table of contents has no title about floating point, precision, error or comparison. His position is readable only from the two listings above.
+- Dawson's two final functions, `AlmostEqualUlpsAndAbs` and `AlmostEqualRelativeAndAbs`, are in the article's section "Infernal zero". Fetched whole on 2026-12-21 and copied into lesson 0004. `CompareAsInt.cpp` (opened 2026-12-21) holds older functions only, not these two.
 - Dawson's code blocks did not survive the fetch on 2026-12-14. Take function bodies from his [`CompareAsInt.cpp`](https://github.com/randomascii/blogstuff/blob/main/FloatingPoint/CompareAsInt/CompareAsInt.cpp), not yet opened. The names `AlmostEqualRelativeAndAbs` and `AlmostEqualUlpsAndAbs` were not found in the article body.
 - The Goldberg link was not opened on 2026-12-14; check it before citing a section.

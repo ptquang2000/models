@@ -26,7 +26,11 @@ Rules and sources for whoever teaches me are in `AGENTS.md`.
   memory*). On 2026-12-17 I asked what is under the machine. A lesson on the bit layout
   was written and I dropped it the same day, not done. Lesson 2 is
   `lessons/0003-the-gap.html` (the machine gap after many operations, and the sheet gap of
-  0.005), written 2026-12-17. Not done. It signs nothing.
+  0.005), written 2026-12-17. I reported it finished on 2026-12-21; the teacher did not see the boxes.
+  It signs nothing. No test, no code. Its closing questions I answered the same day, not after
+  a gap (see *Questions answered from memory*). Lesson 3 is
+  `lessons/0004-the-zero.html` (the relative allowance fails at an expected 0; Dawson's
+  function line by line), written 2026-12-21. Not done. It signs nothing.
 
 ## Code that works
 
@@ -107,6 +111,14 @@ Scaler hand cases, `lessons/scaler.typ`, checked twice on 2026-12-09 against `n 
 | My question: why does scaling by the larger number work when the step changes per range? | 2026-12-17 | asked, answered: `x × EPSILON` is 1 to 2 steps at every `x`. Section 6 of lesson 0002 now shows it. Not yet shown back |
 | Follow-up: is `x × EPSILON` the same size as `x`? Why not combine the relative and ULP rules? | 2026-12-17 | asked. Showed a gap: I took `x` to be a power of two. Answered with `x = m × 2ᵉ`, so `x × 2⁻⁵²` is `m` steps. Relative and ULP rules are the same test in two units; Dawson pairs each with an absolute check, not with each other. Not yet shown back |
 | From memory: write 1000 as `m × 2ᵉ`; how many steps is `1000 × EPSILON`? | 2026-12-17 | pass on the third try: `m = 1.95`, so `1000 = 1.95 × 2⁹` and `1000 × EPSILON` is 1.95 steps. First "0.20 × 2⁻⁴³", then "0.19": likely a decimal point one place off (0.195). Cause not confirmed by me |
+| Lesson 0003, closing question 1: largest gap of a sheet written to 3 decimals | 2026-12-21 | pass: `0.001 / 2 = 0.0005`. Same day as the lesson |
+| Lesson 0003, closing question 2: 4 additions against 1000 | 2026-12-21 | pass on the reason, after two wording defects. "A correct sum of" stopped me; then I read "adds 1000" as adding the one number 1000, and answered that the 4 numbers round more. The reason is right: more additions, more roundings. The page now says "a list of 4 numbers" and "a list of 1000 numbers". Not yet answered in that wording |
+| Lesson 0003, closing question 3: why 2.16 missed 0.005 and 2.17 did not | 2026-12-21 | half. Right: 2.17 keeps the full values to the end. Not said: 2.16 rounded twice (`σ`, then `z`) |
+| My question: why is the sheet's largest gap half a step? | 2026-12-21 | asked, answered with true values 0.862 to 0.868 between 0.86 and 0.87. Section 2 of lesson 0003 now has the table. Not yet shown back |
+| My question: why are `larger × EPSILON` and the integer ULP difference the same? | 2026-12-21 | asked, the fourth question on this point. Answered at 5: 1 step apart both accept, 2 steps apart both reject. Shown back at 1000 the same day: the four verdicts correct. The reason half: I wrote "the gap at 1000 is big". Correct: the allowance is 1.95 steps, between 1 and 2, so only a gap of 0 or 1 whole steps fits, at any size |
+| Follow-up at 0.87: do the two rules still agree? | 2026-12-21 | pass: yes, `0.87 / 0.5 = 1.74` steps |
+| My objection: the teacher explained only the relative rule; "converting to bit may have a bigger gap" | 2026-12-21 | asked. Fair: the integer side had not been taught. Answered with `to_bits` of 0.87, 5 and 1000 and their next two values up: the integers are huge and each neighbour is the integer plus 1. Shown back the same day, first try: `…082 − …079 = 3` steps, and the float rule rejects because the allowance is 1.74 steps and `1.74 < 3` |
+| My questions: "allowance" against "gap"; why the allowance is the value divided by the power of two below it | 2026-12-21 | asked. Answered: the gap is measured, the allowance is chosen, the test is `gap <= allowance` (now defined at the top of lesson 0003). The division only converts the allowance to steps: `(x × 2⁻⁵²) / (2ᵉ × 2⁻⁵²) = x / 2ᵉ`, at 0.87 `1.93e-16 / 1.11e-16 = 1.74`. Not yet shown back |
 
 ## Gaps found and closed
 

@@ -19,6 +19,14 @@ Your test is not one rounding. It faces two other gaps, and both are larger:</p>
   <li>the gap after <em>many</em> operations, each of which rounds;</li>
   <li>the gap from your <em>sheet</em>, which you wrote to 2 decimals.</li>
 </ol>
+<p>Two words, used the same way on every page. The <b>gap</b> is what you measure: the
+distance between the number the program held and the number you expected. The
+<b>allowance</b> is what you choose: the largest gap the test still accepts. Expected 3,
+program held <span class="n">3.0000000000000004</span>: the gap is
+<span class="n">4.4e-16</span>. A test with an allowance of <span class="n">1e-15</span>
+accepts it; a test with an allowance of <span class="n">1e-16</span> rejects it. The test is
+always <code>gap &lt;= allowance</code>.</p>
+
 <p><b>At the end of this page</b> you can take any expected number on your scaler sheet and say
 which of the two gaps it faces, and how large that gap can be. That is the fact the rule you
 sign later must fit.</p>
@@ -84,8 +92,9 @@ In decimal that is <span class="n">1.42e-14</span>. The gap, in steps:
 <input class="q" data-a="99" data-tol="1"></p>
 </div>
 
-<p>Ten additions: 1 step. A thousand: about a hundred steps. The program is correct every
-time. A correct program's gap is not "one step"; it grows with the number of operations. Your
+<p>Ten additions: 1 step. A thousand: about a hundred steps. The program is <b>correct</b> every
+time: it has no bug, and it does exactly the additions you asked for. Its result still misses
+the paper answer, because each addition rounds. A correct program's gap is not "one step"; it grows with the number of operations. Your
 scaler on <span class="n">1, 1, 5, 5</span> does a few dozen operations, and lesson 0002
 section 5 measured its sum of <span class="n">z²</span>: 1 step from 3.</p>
 
@@ -121,8 +130,23 @@ The step at 0.87 is <span class="n">1.11e-16</span>. That gap is about
 the sheet as a machine, the way lesson 0002 looked at the 3-digit machine. Writing to 2
 decimals means the sheet can hold 0.86, 0.87, 0.88, and nothing between them. Its step is
 <span class="n">0.01</span>. When you write the true z, <span class="n">0.866025…</span>, you
-store the nearer neighbour, <span class="n">0.87</span>. Same rule as the <code>f64</code>, so
-the same bound: at most half a step.</p>
+store the nearer neighbour, <span class="n">0.87</span>.</p>
+
+<p>How far can the true value be from the neighbour you store? Take true values between
+<span class="n">0.86</span> and <span class="n">0.87</span>:</p>
+<table>
+  <tr><th class="l">true value</th><th class="l">to 0.86</th><th class="l">to 0.87</th><th class="l">you store</th><th class="l">gap</th></tr>
+  <tr><td class="l">0.862</td><td class="l">0.002</td><td class="l">0.008</td><td class="l">0.86</td><td class="l">0.002</td></tr>
+  <tr><td class="l">0.864</td><td class="l">0.004</td><td class="l">0.006</td><td class="l">0.86</td><td class="l">0.004</td></tr>
+  <tr><td class="l">0.865</td><td class="l">0.005</td><td class="l">0.005</td><td class="l">either</td><td class="l">0.005</td></tr>
+  <tr><td class="l">0.866</td><td class="l">0.006</td><td class="l">0.004</td><td class="l">0.87</td><td class="l">0.004</td></tr>
+  <tr><td class="l">0.868</td><td class="l">0.008</td><td class="l">0.002</td><td class="l">0.87</td><td class="l">0.002</td></tr>
+</table>
+<p>The two distances always add up to the step, <span class="n">0.01</span>. You keep the
+smaller one. The smaller of two numbers that add up to 0.01 is largest when they are equal:
+<span class="n">0.005</span> each, at the middle. Move the true value off the middle and one
+neighbour gets nearer. So the gap is at most <b>half a step</b>. The <code>f64</code> rounds by
+the same rule, which is where "at most half a step" in section 1 came from.</p>
 
 <div class="do"><b>Do</b>
 <p>The largest gap between a true value and that value written to 2 decimals:
@@ -230,7 +254,8 @@ reading:</p>
 <ol>
   <li>A sheet is written to 3 decimals and rounds only at the end. What is the largest gap it
       can show?</li>
-  <li>Which shows more steps of gap, a correct sum of 4 numbers or a correct sum of 1000? Why?</li>
+  <li>Two programs have no bug. The first adds up a list of 4 numbers. The second adds up a
+      list of 1000 numbers. Whose result can be more steps away from the paper answer? Why?</li>
   <li>Why did 2.16 miss the bound of 0.005, when 2.17 did not?</li>
 </ol>
 
