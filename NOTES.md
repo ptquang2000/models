@@ -58,3 +58,11 @@
   z of 0.2 is −2.78e-16 in my scratch scaler, Dawson's `AlmostEqualRelativeAndAbs` line by line, the absolute
   allowance as a floor. Verdict boxes use 1 = accept, 0 = reject. Next, 0005: he signs the rule (absolute
   allowance, multiple of EPSILON, what to do with 2-decimal sheet numbers), with a Typst sheet.
+- Lesson 0005 (`lessons/0005-the-rule.html`) written 2026-12-21 with `lessons/rule.typ` (three choices, ten
+  hand cases for the comparison). The page chooses nothing. Scratch measurements behind it: a one-loop scaler
+  (`Σx² − nμ²`) on 0.1, 0.2, 0.3 gives a sum of z² 5 steps from 2, the two-loop one 0 steps; `3σ²` on
+  1, 1, 5, 5 is 1 step below 16; the divisor-`n` bug gives σ = 2 and a sum of z² of 4. Verdicts on the sheet
+  depend on what he signs: grade them by running Dawson's function with his `k` and `maxDiff`, not from a key.
+  Dawson's "There is no silver bullet. You have to choose wisely." and Muratori's lines 57–67 were re-fetched
+  and confirmed that day. Next: check the sheet, record the signed choices, then he writes the comparison and
+  `test_scaler`. The mission ends there; ask before starting the next one (the scaler code, then MSE).

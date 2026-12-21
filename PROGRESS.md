@@ -32,7 +32,10 @@ Rules and sources for whoever teaches me are in `AGENTS.md`.
   `lessons/0004-the-zero.html` (the relative allowance fails at an expected 0; Dawson's
   function line by line), written 2026-12-21. I reported it finished on 2026-12-21; the teacher
   did not see the boxes. It signs nothing. No test, no code. Then I read the two assigned
-  Dawson sections and stated the argument (see *Questions answered from memory*).
+  Dawson sections and stated the argument (see *Questions answered from memory*). Lesson 4 is
+  `lessons/0005-the-rule.html` (the multiple of `EPSILON`, the absolute allowance, and three
+  ways for the 2-decimal sheet numbers), written 2026-12-21 with its sheet
+  `lessons/rule.typ`. The sheet is blank. Nothing is signed.
 
 ## Code that works
 
