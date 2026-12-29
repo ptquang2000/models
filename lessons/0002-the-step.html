@@ -222,12 +222,12 @@ times <span class="n">2ᵉ</span>.</p>
 </div>
 
 <div class="do"><b>Do</b>
-<p>Each step is <span class="n">2ᵏ</span>. Type <span class="n">k</span>.<br>
-step at <span class="n">1.5</span>: k = <input class="q" data-a="-52" data-tol="0"> &nbsp;
-step at <span class="n">3</span>: k = <input class="q" data-a="-51" data-tol="0"><br>
-step at <span class="n">0.3</span>: k = <input class="q" data-a="-54" data-tol="0"> &nbsp;
-step at <span class="n">1000</span>: k = <input class="q" data-a="-43" data-tol="0"><br>
-step at <span class="n">2⁵³</span> (about nine thousand million million): k =
+<p>Each step is <span class="n">2ᵖ</span>. Type <span class="n">p</span>.<br>
+step at <span class="n">1.5</span>: p = <input class="q" data-a="-52" data-tol="0"> &nbsp;
+step at <span class="n">3</span>: p = <input class="q" data-a="-51" data-tol="0"><br>
+step at <span class="n">0.3</span>: p = <input class="q" data-a="-54" data-tol="0"> &nbsp;
+step at <span class="n">1000</span>: p = <input class="q" data-a="-43" data-tol="0"><br>
+step at <span class="n">2⁵³</span> (about nine thousand million million): p =
 <input class="q" data-a="1" data-tol="0"></p>
 <details><summary>What does that last answer mean for whole numbers? Decide, then open.</summary>
 <p>At <span class="n">2⁵³</span> the step is 2, so the odd whole numbers above it cannot be
@@ -239,6 +239,74 @@ held. <code>9007199254740992.0 + 1.0 == 9007199254740992.0</code> is true in Rus
 is half a step away, because it belongs to the range underneath. Nothing on this page needs it.
 Other texts call the step a "ULP", for "unit in the last place". It is the same thing.</p>
 
+<h3>The same value as a range and a count of steps</h3>
+<p class="dim">Added 2026-12-29, from the questions you asked that day. This is the picture
+that cleared the fog, so it is on the page now.</p>
+
+<p>Every value between 1 and 2 is 1 plus a whole number of steps. So is every value between
+4 and 8, with 4 in place of 1 and a larger step:</p>
+<table>
+  <tr><th class="l">value</th><th class="l">range starts at</th><th class="l">step there</th><th class="l">steps past the start</th></tr>
+  <tr><td class="l">1</td><td class="l">2⁰ = 1</td><td class="l">2⁻⁵²</td><td class="l">0</td></tr>
+  <tr><td class="l">1.25</td><td class="l">2⁰ = 1</td><td class="l">2⁻⁵²</td><td class="l">0.25 / 2⁻⁵² = 2⁵⁰</td></tr>
+  <tr><td class="l">5</td><td class="l">2² = 4</td><td class="l">2⁻⁵⁰</td><td class="l">1 / 2⁻⁵⁰ = 2⁵⁰</td></tr>
+</table>
+<p>1.25 and 5 are the same count of steps past the start of their range. Only the range
+differs. Write the count as <span class="n">s</span>. The start of the range is
+<span class="n">2ᵉ</span> and one step is <span class="n">2ᵉ × 2⁻⁵²</span>, so</p>
+<p class="n">x = 2ᵉ + s × 2ᵉ × 2⁻⁵²</p>
+<p><span class="n">s</span> is a whole number from 0 to <span class="n">2⁵² − 1</span>. Every
+range holds the same count of values, <span class="n">2⁵²</span>. A range twice as wide has a
+step twice as large. Taking <span class="n">2ᵉ</span> out of both terms gives the form in the
+box above: <span class="n">x = (1 + s × 2⁻⁵²) × 2ᵉ</span>, the number from 1 up to 2, times
+<span class="n">2ᵉ</span>.</p>
+<p class="dim">The letter: on 2026-12-29 you wrote this count as <span class="n">k</span>.
+Lesson 0005 and your sheet <code>rule.typ</code> use <span class="n">k</span> for the multiple
+you sign, so the lessons write the count as <span class="n">s</span>.</p>
+
+<p><b>Where the 64 bits keep them.</b> An <code>f64</code> is 64 bits, cut at the same two
+places for every value:</p>
+<table>
+  <tr><th class="l">bits</th><th class="l">how many</th><th class="l">holds</th></tr>
+  <tr><td class="l">63</td><td class="l">1</td><td class="l">the sign</td></tr>
+  <tr><td class="l">62 to 52</td><td class="l">11</td><td class="l">which range: the number <span class="n">e + 1023</span></td></tr>
+  <tr><td class="l">51 to 0</td><td class="l">52</td><td class="l">the count <span class="n">s</span></td></tr>
+</table>
+<p>The 53 digits of this section are the leading 1, which is never stored, and these 52.
+<code>x.to_bits()</code> returns the 64 bits as a <code>u64</code>. Printed in hex with
+<code>{:016X}</code> it has 16 digits: the first 3 are the sign and the range, the last 13
+are <span class="n">s</span>.</p>
+<table>
+  <tr><th class="l">value</th><th class="l">e</th><th class="l">e + 1023</th><th class="l">first 3 hex digits</th><th class="l">last 13 hex digits (s)</th></tr>
+  <tr><td class="l">0.5</td><td class="l">−1</td><td class="l">1022</td><td class="l">3FE</td><td class="l">0000000000000</td></tr>
+  <tr><td class="l">1</td><td class="l">0</td><td class="l">1023</td><td class="l">3FF</td><td class="l">0000000000000</td></tr>
+  <tr><td class="l">1.25</td><td class="l">0</td><td class="l">1023</td><td class="l">3FF</td><td class="l">4000000000000</td></tr>
+  <tr><td class="l">2</td><td class="l">1</td><td class="l">1024</td><td class="l">400</td><td class="l">0000000000000</td></tr>
+  <tr><td class="l">5</td><td class="l">2</td><td class="l">1025</td><td class="l">401</td><td class="l">4000000000000</td></tr>
+</table>
+<p>The machine stores <span class="n">e + 1023</span> and not <span class="n">e</span>, so that
+a range below 1, where <span class="n">e</span> is negative, still gets a number that is not
+negative. 1023 is a plain number to subtract, not a power: the 11 bits hold 0 to 2047, and
+1023 is the middle. The stored numbers 1 to 2046 give <span class="n">e</span> from −1022 to
+1023, so the ranges run from <span class="n">2⁻¹⁰²²</span> to <span class="n">2¹⁰²³</span>.
+Stored 0 and stored 2047 are kept for zero, for the values below
+<span class="n">2⁻¹⁰²²</span>, and for infinity and NaN. Nothing in your scaler goes there.</p>
+<p>Adding 1 to the <code>u64</code> adds 1 to <span class="n">s</span>, which is one step up.
+When <span class="n">s</span> is at its last value, the carry runs into the range bits:
+<span class="n">3FFFFFFFFFFFFFFF + 1 = 4000000000000000</span>, which is 2. So a neighbour is
+always the integer plus 1, across a power of two as well.</p>
+
+<div class="do"><b>Do</b>
+<p><span class="n">6 = 2² + s × 2⁻⁵⁰</span>, and <span class="n">s = 2ᵖ</span>. p =
+<input class="q" data-a="51" data-tol="0"><br>
+The count of steps from 4 up to 8 is <span class="n">2ᵖ</span>. p =
+<input class="q" data-a="52" data-tol="0"><br>
+The number stored in the 11 range bits of 8:
+<input class="q" data-a="1026" data-tol="0"><br>
+The 11 range bits of a value hold 1013. Its <span class="n">e</span>:
+<input class="q" data-a="-10" data-tol="0"></p>
+</div>
+
 <h3>See it on your machine</h3>
 <p>Rust can hand you a neighbour directly. <code>x.next_up()</code> returns the neighbour above
 <code>x</code>, and <code>x.next_down()</code> the one below.</p>
@@ -246,7 +314,7 @@ Other texts call the step a "ULP", for "unit in the last place". It is the same 
 println!("{:e}", 1000.0f64.next_up() - 1000.0);
 println!("{}", f64::EPSILON == 1.0f64.next_up() - 1.0);</code></pre>
 <p>Predict the three lines from the table before you run them. The second is
-<span class="n">2ᵏ</span> for the <span class="n">k</span> you typed for 1000.</p>
+<span class="n">2ᵖ</span> for the <span class="n">p</span> you typed for 1000.</p>
 
 <!-- ------------------------------------------------------------------ -->
 <h2>4. Why 0.1 + 0.2 misses 0.3</h2>
@@ -268,7 +336,7 @@ literal <code>0.3</code> rounded down to one; the sum of the two stored values r
 other.</p>
 
 <div class="do"><b>Do</b>
-<p>You typed the step at 0.3 as <span class="n">2ᵏ</span> above. On a calculator, that step in
+<p>You typed the step at 0.3 as <span class="n">2ᵖ</span> above. On a calculator, that step in
 decimal is <span class="n">5.55e-17</span>. Compare it with the third line of your run in
 section 1.<br>
 The gap between <code>0.1 + 0.2</code> and <code>0.3</code>, counted in steps:
@@ -355,6 +423,26 @@ number does not make the allowance exactly "n steps". It makes it "between n and
 every size, and that is close enough. A fixed <span class="n">1e-15</span> was 4 steps at 1
 and 0 steps at 1000: no band at all.</p>
 
+<p><b>The check itself never divides.</b> In code it is only
+<code>gap &lt;= larger * f64::EPSILON</code>. The division by the step in the table is done on
+paper, to read the allowance in steps. The code can skip it because the gap is already a
+whole count of steps: two values in one range are 0, 1, 2, … steps apart. At 5 the step is
+<span class="n">8.88e-16</span> and the allowance is
+<span class="n">5 × 2.22e-16 = 1.11e-15</span>, which is 1.25 steps:</p>
+<table>
+  <tr><th class="l">the two values are</th><th class="l">gap</th><th class="l">gap &lt;= 1.11e-15</th><th class="l">the same test in steps</th></tr>
+  <tr><td class="l">1 step apart</td><td class="l">8.88e-16</td><td class="l">accept</td><td class="l">1 ≤ 1.25</td></tr>
+  <tr><td class="l">2 steps apart</td><td class="l">1.78e-15</td><td class="l">reject</td><td class="l">2 ≤ 1.25 fails</td></tr>
+</table>
+<div class="do"><b>Do</b>
+<p>On paper. Take two values in one range, the larger with count
+<span class="n">s₁</span> and the smaller with count <span class="n">s₂</span>. Write both
+with the formula of section 3, and write the gap and the allowance. Divide both sides of the
+check by the step. What is left has only <span class="n">s₁</span>, <span class="n">s₂</span>
+and <span class="n">2⁻⁵²</span> in it. You did this on 2026-12-29; it is in
+<code>PROGRESS.md</code>.</p>
+</div>
+
 <div class="box">
 <p><b>What you have now.</b> A value's <b>neighbours</b> are the nearest values an
 <code>f64</code> can hold on each side. The <b>step</b> is the distance to the neighbour above:
@@ -404,7 +492,10 @@ comparisons"</a>. It makes the argument of section 6 with <code>FLT_EPSILON</cod
 between 1.0 and the next larger value; <code>next_up</code> and <code>next_down</code>, stable
 since 1.86. Bruce Dawson, "Comparing Floating Point Numbers, 2012 Edition", sections "Epsilon
 comparisons" and "Relative epsilon comparisons": the two quotations in section 6. Fabien
-Sanglard, "Floating Point Visually Explained", 2017: windows and buckets.</p>
+Sanglard, "Floating Point Visually Explained", 2017: windows and buckets. The range and count
+subsection of section 3 and the table at 5 in section 6 were added on 2026-12-29; their bit
+patterns and numbers were recomputed that day from the 64-bit patterns. The split into 1, 11
+and 52 bits and the shift of 1023 are the IEEE 754 binary64 format.</p>
 
 <div id="score"></div>
 

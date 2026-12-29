@@ -35,7 +35,14 @@ Rules and sources for whoever teaches me are in `AGENTS.md`.
   Dawson sections and stated the argument (see *Questions answered from memory*). Lesson 4 is
   `lessons/0005-the-rule.html` (the multiple of `EPSILON`, the absolute allowance, and three
   ways for the 2-decimal sheet numbers), written 2026-12-21 with its sheet
-  `lessons/rule.typ`. The sheet is blank. Nothing is signed.
+  `lessons/rule.typ`. The sheet is blank. Nothing is signed. On 2026-12-29 I asked a run of
+  short questions in conversation, starting from "1 is 2^0, how is it held in an `f64`", and
+  wrote the value formula and the comparison algebra myself (see *Questions answered from
+  memory*). My words at the end: "I have understand the floating number and float comparsion
+  algorithm. Before this conversation, lessons still gives a foggy picture." Lesson 0002 was
+  amended the same day with what cleared it: the range and the step count, where the 64 bits
+  keep them, and that the check never divides. The new boxes in lesson 0002 are not done.
+  The sheet is still blank. Nothing is signed. No test, no code.
 
 ## Code that works
 
@@ -113,8 +120,8 @@ Scaler hand cases, `lessons/scaler.typ`, checked twice on 2026-12-09 against `n 
 | ISL §2.2, p. 27: why estimate performance on unseen data | 2026-11-24 | pass, after a 2-point line example |
 | Dawson 2012, after lesson 0002: what the article argues | 2026-12-17 | half. Right: the allowance must scale with the larger input. Wrong: "comparing to 0 is useless". Only the relative and ULP rules fail at 0; the article uses an absolute allowance there |
 | My question: does the integer minus in the ULP rule differ from the float minus? | 2026-12-17 | asked, answered by the teacher: float minus gives a distance, integer minus on `to_bits` gives a count of steps. Not yet shown back |
-| My question: why does scaling by the larger number work when the step changes per range? | 2026-12-17 | asked, answered: `x × EPSILON` is 1 to 2 steps at every `x`. Section 6 of lesson 0002 now shows it. Not yet shown back |
-| Follow-up: is `x × EPSILON` the same size as `x`? Why not combine the relative and ULP rules? | 2026-12-17 | asked. Showed a gap: I took `x` to be a power of two. Answered with `x = m × 2ᵉ`, so `x × 2⁻⁵²` is `m` steps. Relative and ULP rules are the same test in two units; Dawson pairs each with an absolute check, not with each other. Not yet shown back |
+| My question: why does scaling by the larger number work when the step changes per range? | 2026-12-17 | asked, answered: `x × EPSILON` is 1 to 2 steps at every `x`. Section 6 of lesson 0002 now shows it. Shown back 2026-12-29 |
+| Follow-up: is `x × EPSILON` the same size as `x`? Why not combine the relative and ULP rules? | 2026-12-17 | asked. Showed a gap: I took `x` to be a power of two. Answered with `x = m × 2ᵉ`, so `x × 2⁻⁵²` is `m` steps. Relative and ULP rules are the same test in two units; Dawson pairs each with an absolute check, not with each other. The `m` steps part shown back 2026-12-29; the pairing with an absolute check not yet |
 | From memory: write 1000 as `m × 2ᵉ`; how many steps is `1000 × EPSILON`? | 2026-12-17 | pass on the third try: `m = 1.95`, so `1000 = 1.95 × 2⁹` and `1000 × EPSILON` is 1.95 steps. First "0.20 × 2⁻⁴³", then "0.19": likely a decimal point one place off (0.195). Cause not confirmed by me |
 | Lesson 0003, closing question 1: largest gap of a sheet written to 3 decimals | 2026-12-21 | pass: `0.001 / 2 = 0.0005`. Same day as the lesson |
 | Lesson 0003, closing question 2: 4 additions against 1000 | 2026-12-21 | pass on the reason, after two wording defects. "A correct sum of" stopped me; then I read "adds 1000" as adding the one number 1000, and answered that the 4 numbers round more. The reason is right: more additions, more roundings. The page now says "a list of 4 numbers" and "a list of 1000 numbers". Not yet answered in that wording |
@@ -124,7 +131,11 @@ Scaler hand cases, `lessons/scaler.typ`, checked twice on 2026-12-09 against `n 
 | Dawson 2012, after lesson 0004: what the article argues | 2026-12-21 | pass, with one point added. My words: "know what numbers I will compare against, and choose the absolute/relative allowance based on my needs". Right: an expected 0 takes the absolute allowance, a number away from 0 the relative one, and no single setting fits every program. Not said: the size of the absolute allowance comes from the numbers the program subtracted (about `maxInput × EPSILON`), not from the expected 0; the steps of the relative allowance come from how many operations ran. The 2026-12-17 error ("comparing to 0 is useless") is gone |
 | Follow-up at 0.87: do the two rules still agree? | 2026-12-21 | pass: yes, `0.87 / 0.5 = 1.74` steps |
 | My objection: the teacher explained only the relative rule; "converting to bit may have a bigger gap" | 2026-12-21 | asked. Fair: the integer side had not been taught. Answered with `to_bits` of 0.87, 5 and 1000 and their next two values up: the integers are huge and each neighbour is the integer plus 1. Shown back the same day, first try: `…082 − …079 = 3` steps, and the float rule rejects because the allowance is 1.74 steps and `1.74 < 3` |
-| My questions: "allowance" against "gap"; why the allowance is the value divided by the power of two below it | 2026-12-21 | asked. Answered: the gap is measured, the allowance is chosen, the test is `gap <= allowance` (now defined at the top of lesson 0003). The division only converts the allowance to steps: `(x × 2⁻⁵²) / (2ᵉ × 2⁻⁵²) = x / 2ᵉ`, at 0.87 `1.93e-16 / 1.11e-16 = 1.74`. Not yet shown back |
+| My questions: "allowance" against "gap"; why the allowance is the value divided by the power of two below it | 2026-12-21 | asked. Answered: the gap is measured, the allowance is chosen, the test is `gap <= allowance` (now defined at the top of lesson 0003). The division only converts the allowance to steps: `(x × 2⁻⁵²) / (2ᵉ × 2⁻⁵²) = x / 2ᵉ`, at 0.87 `1.93e-16 / 1.11e-16 = 1.74`. Shown back 2026-12-29 (the derivation row below) |
+| My questions on the bit layout: how 1 is held; what `3FF` and `400` are; whether every range has 52 bits; how the machine tells the ranges apart; why 1023 | 2026-12-29 | asked, answered by the teacher. 64 bits = 1 sign bit, 11 bits holding `e + 1023`, 52 bits holding the step count. 1 is `3FF0000000000000`: range 2⁰, count 0. Every range has 2⁵² values; the step is the width of the range over 2⁵². One misreading on the way: I took 2⁻¹⁰ as the smallest range, from 1023 = 2¹⁰ − 1. 1023 is a number to subtract, not a power; the smallest ordinary range starts at 2⁻¹⁰²². Now in lesson 0002 section 3. The subnormal values and the reserved stored numbers 0 and 2047 were named, not taught |
+| My question: where is the division by the step in `larger × EPSILON`? | 2026-12-29 | asked, answered: nowhere in the code. The gap is already a whole count of steps, so `gap <= allowance` is `j × step <= m × step`. Now in lesson 0002 section 6 |
+| Shown back, my own formula: 5 as a power of two plus a count of steps | 2026-12-29 | pass on the second try. First `5 = 2² + k × 2⁻⁵²`: the step of the range 1 to 2 used in the range 4 to 8. Then `5 = 2² + k × 2² × 2⁻⁵²`, with `k` the step count: correct, `k = 2⁵⁰`. Then the general form `x = 2ᵉ + k × 2ᵉ × 2⁻⁵²`, and "the step count is the same, but the step size is not": correct, first try |
+| Derived by me: the relative check in step counts | 2026-12-29 | pass, first try, three lines. `larger × EPSILON = (1 + k × 2⁻⁵²) × 2ᵉ × 2⁻⁵²`; `a − b = (ka − kb) × 2ᵉ × 2⁻⁵²`; so the check is `ka − kb <= 1 + ka × 2⁻⁵²`. I wrote `<` for `<=`. Not said by me: the right side is `m`, from 1 up to 2, so the check accepts a count difference of 0 or 1 only; and the second line assumes `a` and `b` share one `e`. Across a power of two the lower side has half-size steps and the float rule and the integer rule can differ by one step. This shows back the 2026-12-17 rows on scaling by the larger number and on `x × EPSILON` as `m` steps. My letter `k` is the step count here; lesson 0005 and `rule.typ` use `k` for the multiple, so the lessons write the count as `s` |
 
 ## Gaps found and closed
 
@@ -146,6 +157,13 @@ Scaler hand cases, `lessons/scaler.typ`, checked twice on 2026-12-09 against `n 
    case has, every time, and two contrasting cases work better than one.
 5. **I check by assertion.** I have written "it matches `b`" without computing it. A
    substituted number is the fix.
+6. **One formula I write myself, built up by my own short questions** (2026-12-29). Four
+   lessons on the step left "a foggy picture", in my words. One conversation cleared it. I
+   asked one small thing at a time, each answer was a few lines with a table, and I wrote
+   the next formula myself for the teacher to check: `5 = …`, then `x = …`, then the check.
+   The teacher's reading, not confirmed by me: the lessons described the step in words and
+   by range; what was missing was one formula with the step count in it, and the bits that
+   hold it.
 
 ## Terms I can use correctly
 
@@ -158,6 +176,10 @@ Scaler hand cases, `lessons/scaler.typ`, checked twice on 2026-12-09 against `n 
 - **Test set:** observations held back from fitting, used only to measure.
 - **Test MSE:** the average squared prediction error over test observations, with `f̂` fixed
   beforehand.
+- **Step:** the distance from an `f64` to its neighbour above, `2ᵉ × 2⁻⁵²` where
+  `2ᵉ ≤ x < 2ᵉ⁺¹`. `EPSILON` is the step from 1 up to 2 only.
+- **Step count:** how many steps a value is past the start of its range,
+  `x = 2ᵉ + count × 2ᵉ × 2⁻⁵²`. Held in the last 52 bits. Every range has 2⁵² of them.
 
 ## Goal
 

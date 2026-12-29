@@ -44,7 +44,7 @@ The check that accepts a correct pair near 1000:
 <input class="q" data-a="2" data-tol="0"><br>
 A program with no bug computes <span class="n">a − b</span>. On paper
 <span class="n">a</span> and <span class="n">b</span> are equal, both about 50. The step at 50
-is <span class="n">2ᵏ</span>. k = <input class="q" data-a="-47" data-tol="0"><br>
+is <span class="n">2ᵖ</span>. p = <input class="q" data-a="-47" data-tol="0"><br>
 The result can be about as large as: type 1 for <span class="n">50 × EPSILON</span>, 2 for
 <span class="n">EPSILON × EPSILON</span>: <input class="q" data-a="1" data-tol="0"></p>
 <p>On paper, one sentence: why does the first box get that verdict?</p>
@@ -108,12 +108,24 @@ is <span class="n">n − 1 = 2</span>.</p>
 <p>Same column, same formula on paper, no bug in either: 0 steps and 5 steps. You have not
 written your scaler yet, so you do not know which of these it will resemble.</p>
 
-<p>The relative check with a <b>multiple</b> <span class="n">k</span> is
-<code>gap &lt;= larger * k * f64::EPSILON</code>. Lesson 0002 section 6 showed that
-<code>larger * EPSILON</code> is <span class="n">m</span> steps, where
-<span class="n">larger = m × 2ᵉ</span> and <span class="n">m</span> is from 1 up to 2. With
-the multiple it is <span class="n">k × m</span> steps: from <span class="n">k</span> up to
-<span class="n">2k</span>.</p>
+<p>The relative check you have so far is <code>gap &lt;= larger * f64::EPSILON</code>. Lesson
+0002 section 6 showed that <code>larger * EPSILON</code> is <span class="n">m</span> steps,
+where <span class="n">larger = m × 2ᵉ</span> and <span class="n">m</span> is from 1 up to 2.
+So that check allows 1 to 2 steps and no more, and it rejects the correct one-loop scaler
+above, which is 5 steps out.</p>
+
+<p>To allow more steps, make the allowance larger: multiply it by a number. Call that number
+the <b>multiple</b> and write it <span class="n">k</span>. The check becomes
+<code>gap &lt;= larger * k * f64::EPSILON</code>, and it allows <span class="n">k × m</span>
+steps: from <span class="n">k</span> up to <span class="n">2k</span>. With
+<span class="n">k = 1</span> it is the check you already had. In Dawson's function this is
+the setting <code>maxRelDiff</code>: lesson 0004 used
+<code>maxRelDiff = f64::EPSILON</code>, which is <span class="n">k = 1</span>, and a larger
+<span class="n">k</span> is <code>maxRelDiff = k * f64::EPSILON</code>.
+<span class="n">k</span> is the number you sign in decision 1.</p>
+
+<p class="dim">On this page <span class="n">k</span> means only this multiple. Where a box
+asks for a power, the letter is <span class="n">p</span>.</p>
 
 <div class="do"><b>Do</b>
 <p>The one-loop result, <span class="n">2.000000000000002</span>, is
@@ -136,11 +148,11 @@ hides any bug whose gap is under the allowance. So look at the size of a real bu
 <div class="do"><b>Do</b>
 <p>The gap between that 4 and the sheet's 3: <input class="q" data-a="1" data-tol="0"><br>
 With <span class="n">k = 16</span>, the allowance at 4 is
-<span class="n">4 × 16 × 2.22e-16 = 1.42 × 10ᵏ</span>. k =
+<span class="n">4 × 16 × 2.22e-16 = 1.42 × 10ᵖ</span>. p =
 <input class="q" data-a="-14" data-tol="0"><br>
 Verdict on the bug: <input class="q" data-a="0" data-tol="0"><br>
 The same bug with <span class="n">k = 1000000</span>: the allowance is
-<span class="n">8.88 × 10ᵏ</span>. k = <input class="q" data-a="-10" data-tol="0">
+<span class="n">8.88 × 10ᵖ</span>. p = <input class="q" data-a="-10" data-tol="0">
 Verdict: <input class="q" data-a="0" data-tol="0"></p>
 </div>
 
@@ -168,7 +180,7 @@ it subtracted</em>, and Dawson sizes <code>maxDiff</code> as "something like
 <div class="do"><b>Do</b>
 <p>The largest input on your scaler sheet (case 5):
 <input class="q" data-a="14" data-tol="0"><br>
-<span class="n">14 × 2.22e-16 = 3.1 × 10ᵏ</span>. k =
+<span class="n">14 × 2.22e-16 = 3.1 × 10ᵖ</span>. p =
 <input class="q" data-a="-15" data-tol="0"><br>
 The smallest <span class="n">σ</span> on the sheet is 1.73. Dividing the leftover by a number
 above 1 makes it: type 1 for smaller, 2 for larger:
@@ -196,8 +208,8 @@ Suppose the program held 0 where the sheet says that number. With
 <code>maxDiff = 1e-9</code>, does the absolute check accept? 1 or 0:
 <input class="q" data-a="0" data-tol="0"><br>
 A program held <span class="n">1e-10</span> where the sheet says 0. That is about
-<span class="n">3 × 10ᵏ</span> times the <span class="n">3.1e-15</span> a correct program
-could leave. k = <input class="q" data-a="4" data-tol="0"></p>
+<span class="n">3 × 10ᵖ</span> times the <span class="n">3.1e-15</span> a correct program
+could leave. p = <input class="q" data-a="4" data-tol="0"></p>
 </div>
 
 <p>On this sheet no real expected number is anywhere near any of the three candidates, so the
@@ -278,7 +290,7 @@ values are an example. They are not a suggestion.)</p>
 
 <div class="do"><b>Do</b>
 <p>250000 lies in the range <span class="n">2¹⁷ = 131072</span> up to
-<span class="n">2¹⁸</span>. The step there is <span class="n">2ᵏ</span>. k =
+<span class="n">2¹⁸</span>. The step there is <span class="n">2ᵖ</span>. p =
 <input class="q" data-a="-35" data-tol="0"><br>
 In decimal that is <span class="n">2.91e-11</span>. The program held 1 step above an expected
 250000. Does the absolute check accept? <input class="q" data-a="0" data-tol="0">

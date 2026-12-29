@@ -21,6 +21,11 @@ algorithm did not land.
 - A lesson assumes only what `PROGRESS.md` says I have.
 - No deadline.
 
+## In scope, corrected 2026-12-29
+- The bit layout of an `f64`: 1 sign bit, 11 bits for the range (`e + 1023`), 52 bits for
+  the step count. The first draft put it out of scope. It is what made the step and the
+  comparison clear, so lessons use it.
+
 ## Out of scope
-- The bit layout of IEEE 754 beyond what a lesson needs, subnormal numbers, `f32`.
+- Subnormal numbers, the reserved bit patterns (infinity, NaN), `f32`.
 - Compiler flags, extended precision, and error analysis of whole algorithms.
