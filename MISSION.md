@@ -18,7 +18,7 @@ algorithm did not land.
 ## Constraints
 - I write the code and derive the formulas. The assistant teaches and checks (`AGENTS.md`).
 - Numbers first: two small contrasting cases, then the definition.
-- A lesson assumes only what `PROGRESS.md` says I have.
+- A lesson assumes only what `learning-records/` and `GLOSSARY.md` say I have.
 - No deadline.
 
 ## In scope, corrected 2026-12-29

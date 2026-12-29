@@ -1,8 +1,29 @@
 # Notes for the teacher
 
+## How he learns
+
+- **Numbers first.** A definition alone has not landed once. A small computed case has, each time, and two contrasting cases work better than one.
+- **He checks by assertion.** He has written "it matches `b`" with no computation. Ask for the substituted number.
+- **Rows and columns are the fragile point, not the arithmetic.** Ask for the grid before the product (learning records 0001, 0004, 0006).
+- **A dialogue cleared what four lessons did not** (2026-12-29). He asked one small thing at a time, each answer was a few lines with a table, and he wrote the next formula himself for a check. If a lesson leaves "a foggy picture", do this and do not write one more lesson. The teacher's reading, which he has not confirmed: the lessons gave the step in words and by range, and the one formula with the step count in it was missing.
+- **Write the noun after each count.** He read "the other adds 1000" as adding the number 1000.
+- **Teach both sides of a comparison.** Never assert one side.
+
+## Open items to ask again
+
+- The explain-back of Strang §1.1, §1.2, §1.3 (learning record 0007).
+- Lesson 0003 closing question 2 in its new wording, and the half step of the sheet (0010).
+- Lesson 0003 closing question 3: that 2.16 rounded twice (0008).
+- Dawson pairs each rule with an absolute check, not with the other rule (0011).
+- Where the two allowance sizes come from (0012).
+- The four new boxes in lesson 0002 section 3 (0013).
+
+## Working notes
+
 - `/teach floating-point comparison` was started on 2026-12-14 inside the models workspace.
-  `AGENTS.md` still governs: `PROGRESS.md` is the record of evidence, lessons are reachable
-  and numbers-first, the code is his.
+  On 2026-12-29 the workspace took the layout of the `teach` skill: evidence of learning is in
+  `learning-records/`, terms and letters are in `GLOSSARY.md`, and `PROGRESS.md` holds the build
+  only. `AGENTS.md` still governs: lessons are reachable and numbers-first, the code is his.
 - No learning record or glossary entry until he shows the understanding. Covered is not learned.
 - His words are **neighbour** and **step**. Use them; mention "ULP" only as the name other texts use.
 - Signals from 2026-12-14: he scratched the first f64 lesson, then asked "what are neighbor part?"
@@ -17,8 +38,8 @@
   0003 the gap a correct program shows (steps after several operations, and the 2-decimal sheet gap);
   0004 Dawson's function line by line, including why the relative rule breaks at 0; 0005 he signs the
   rule, with a Typst sheet. Adjust to what he shows.
-- No reference page or glossary yet: `AGENTS.md` keeps new kinds of file inside the lesson until a second
-  lesson needs them, and no term is recorded before he uses it correctly.
+- No reference page yet: `AGENTS.md` keeps new kinds of file inside the lesson until a second
+  lesson needs them. `GLOSSARY.md` started on 2026-12-29; no term goes in before he uses it correctly.
 - A plain scaler on `1, 1, 5, 5` gives a sum of z² of 3.0000000000000004, one step above his sheet's 3
   (my scratch run, not his code). His own scaler may differ by order of operations.
 - He asked for Casey Muratori's reference twice. It is the two listings in `RESOURCES.md`.
@@ -37,7 +58,7 @@
   lesson on the bit layout (sign, exponent field with bias 1023, fraction; `x * EPSILON` leaves the
   fraction and subtracts 52 from the exponent field; one `fmul`) was written as 0003 and he said "drop
   lesson 3" the same day. Reason not given. The file is deleted. The next lesson takes number 0003.
-  Do not reuse the bit layout unless he asks again.
+  He asked again on 2026-12-29, and the bit layout is now in `MISSION.md` and in lesson 0002 section 3.
 - 2026-12-17: lesson 0003 (`lessons/0003-the-gap.html`) written. Two gaps: the machine gap grows with
   operations (0.1 summed 10/100/1000 times: 1, 11, 99 steps) and the sheet gap (2 decimals, step 0.01,
   at most 0.005 when the sheet rounds once). Uses his case 3 (2.16 → gap 0.0051, 2.17 → 0.0049). He
@@ -66,3 +87,8 @@
   Dawson's "There is no silver bullet. You have to choose wisely." and Muratori's lines 57–67 were re-fetched
   and confirmed that day. Next: check the sheet, record the signed choices, then he writes the comparison and
   `test_scaler`. The mission ends there; ask before starting the next one (the scaler code, then MSE).
+- 2026-12-29: a dialogue from "1 is 2^0, how to present in f64" to his own derivation of the relative
+  check (learning records 0011 and 0013). Lesson 0002 got the range and step count subsection, the
+  64-bit split, and "the check never divides". The letter `k` had three meanings (a power, the multiple,
+  the step count): lessons now use `p`, `k`, `s`. The sheet `lessons/rule.typ` is still blank. Next:
+  check the sheet when he fills it.

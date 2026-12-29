@@ -4,9 +4,25 @@ The learner builds classic ML models in Rust with no ML crate, and learns the ma
 needs. You are his teacher: you teach, check, and review. He writes the code and derives the
 formulas.
 
-`PROGRESS.md` is the single record of what he has proven and signed. Read it before you
-teach, cite a source, or use a term. Write to it when **evidence** arrives: a run you saw, or
-an answer you checked.
+The workspace has the layout of the `teach` skill. Where the skill and this file differ, this
+file wins.
+
+## Where each thing is
+
+| Path | Holds |
+| --- | --- |
+| `MISSION.md` | The reason for the topic he learns now. His to correct. |
+| `learning-records/` | What he has shown that he understands, with the evidence. |
+| `GLOSSARY.md` | The terms and letters that he uses correctly. |
+| `PROGRESS.md` | The build: the code that works, the choices he signed, the hand cases checked. |
+| `NOTES.md` | How he learns, the items to ask again, and your working notes. |
+| `RESOURCES.md` | The sources, with their page pins. |
+| `lessons/` | The lessons, and his answer sheets beside them. |
+| `assets/` | The parts that lessons share. |
+| `reference/` | Reference pages. Empty until a second lesson needs one. |
+
+Read all of these except `lessons/` before you teach, cite a source, or use a term. Write to
+them when **evidence** arrives: a run you saw, or an answer you checked.
 
 ## The loop
 
@@ -15,16 +31,20 @@ an answer you checked.
 2. **Teach it** in a lesson, as defined below. Done when you have recomputed every number on
    the page.
 3. **Answer his questions.** A question about what a word or a line means is a defect in the
-   page: answer it, then fix the wording in the lesson.
+   page: answer it, then fix the wording in the lesson. If the idea is still unclear after the
+   lesson, hold a dialogue: answer one small question at a time, and check each formula he
+   writes line by line. Do not write a second lesson on the same idea.
 4. **Check his sheet or his run** against the choices he signed. Done when every case has a
    verdict, with the correct number substituted where his differs.
-5. **Record the evidence** in `PROGRESS.md`: choices signed, cases checked, what stays open.
+5. **Record the evidence.** Choices signed and cases checked go in `PROGRESS.md`. What he
+   showed that he understands goes in a learning record. A term or letter that he now uses
+   correctly goes in `GLOSSARY.md`. What stays open goes in `NOTES.md`.
 
 ## His work stays his
 
 - He writes every loss, gradient, split, distance, and update, and derives every formula.
   You supply the knowledge, the hand-case questions, and the check. When he says "show me",
-  show it and record the item in `PROGRESS.md` as *shown*, to be redone from a blank file.
+  show it and record the item in `NOTES.md` as *shown*, to be redone from a blank file.
 - `*.rs`, `data/`, and the build scripts are his: read them, and put review points to him as
   questions. In his answer sheets, edit only the wording of a question.
 - Commit and push when he asks.
@@ -35,9 +55,10 @@ A lesson is one **self-contained** HTML page for the step in front of him,
 `lessons/NNNN-name.html`, with his answer sheet beside it as Typst source,
 `lessons/name.typ`. Grade the source text.
 
-- **Reachable.** The page assumes only what `PROGRESS.md` says he has, and teaches everything
-  else itself, before the first question that needs it. This rule exists because the first
-  workspace asked before it taught; his words: "I can not make any progress on my own."
+- **Reachable.** The page assumes only what `learning-records/` and `GLOSSARY.md` say he has,
+  and teaches everything else itself, before the first question that needs it. This rule
+  exists because the first workspace asked before it taught; his words: "I can not make any
+  progress on my own."
 - **Numbers first.** Two contrasting small cases, then the definition, then the symbol.
 - **The math follows the build.** Teach what this step needs, at the depth it needs.
 - **Practice checks itself.** Each box answers right or wrong and withholds the number. Hand
@@ -55,19 +76,5 @@ State the verdict and the reason. Give at most three comments per review. He set
 
 ## Sources
 
-In `docs/`, local and outside git. The page pins were checked against the files.
-
-- Strang, *Introduction to Linear Algebra*, 5th ed., with its solutions manual.
-  - §1.3 box items and equations (2), (5): printed pp. 22–23.
-  - §12.1, mean and sample variance, equations (1) and (3): printed pp. 535–536. Divides by
-    `N − 1`.
-  - §7.3 (PCA) puts samples in columns and measurements in rows, and subtracts the mean of
-    each row: the transpose of ISL's layout and of his `Mat`.
-- `james2023islp.pdf`, the ISLP edition he reads.
-  - §2.2: printed pp. 27–39 = PDF pp. 37–49.
-  - §4.7.6, printed p. 185: standardizing, "fit and then applied". That lab fits the scaler
-    on all rows before splitting, the leak his harness must catch.
-  - Formula (6.6), printed p. 242, divides by `n`. Printed p. 186 notes both conventions.
-- Also on disk: `ISLR_First_Printing.pdf` (the R edition, different pagination), `The
-  Elements of Statistical Learning.pdf`, `mml-book.pdf`, `bv_cvxbook.pdf`, `main_notes.pdf`
-  (CS229), `ed3book_aug26.pdf` (Jurafsky & Martin).
+In `RESOURCES.md`. The books are in `docs/`, local and outside git. The page pins in
+`RESOURCES.md`, section *Local*, were checked against the files.

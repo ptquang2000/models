@@ -1,6 +1,20 @@
-# Floating-point comparison Resources
+# Models Resources
+
+## Local
+
+In `docs/`, outside git. The page pins were checked against the files.
+
+- Strang, *Introduction to Linear Algebra*, 5th ed., with its solutions manual.
+  Use for: the linear algebra that a model needs. §1.3 box items and equations (2), (5): printed pp. 22–23. §12.1, mean and sample variance, equations (1) and (3): printed pp. 535–536; it divides by `N − 1`. §7.3 (PCA) puts samples in columns and measurements in rows, and subtracts the mean of each row: the transpose of ISL's layout and of his `Mat`.
+- `james2023islp.pdf`, the ISLP edition that he reads.
+  Use for: model assessment and each model. §2.2: printed pp. 27–39 = PDF pp. 37–49. §4.7.6, printed p. 185: standardizing, "fit and then applied"; that lab fits the scaler on all rows before the split, the leak that his harness must catch. Formula (6.6), printed p. 242, divides by `n`; printed p. 186 notes both conventions.
+- Also on disk: `ISLR_First_Printing.pdf` (the R edition, different pagination), `The Elements of Statistical Learning.pdf`, `mml-book.pdf`, `bv_cvxbook.pdf`, `main_notes.pdf` (CS229), `ed3book_aug26.pdf` (Jurafsky & Martin).
+  Use for: a second source when the two above do not cover a step. No page is pinned yet.
 
 ## Knowledge
+
+Floating-point comparison, the topic of `MISSION.md`.
+
 
 - [Article: "Floating Point Visually Explained" by Fabien Sanglard](https://www.fabiensanglard.net/floating_point_visually_explained/)
   Windows between powers of two, divided into equal offsets. Uses the 32-bit float. Use for: the picture behind the step. Assigned in lesson 0002.
@@ -9,7 +23,7 @@
 - [Docs: Rust standard library, primitive type `f64`](https://doc.rust-lang.org/std/primitive.f64.html)
   `EPSILON`, `next_up`, `next_down` (stable since 1.86), `total_cmp`, `is_nan`. Use for: any claim about what Rust does.
 - [Essay: "Exposing Floating Point" by Bartosz Ciechanowski](https://ciechanow.ski/exposing-floating-point/), with the tool [float.exposed](https://float.exposed)
-  The format bit by bit, and a page where each bit can be flipped. Use for: looking at one value's neighbours. Goes deeper into the bit layout than the mission needs. Checked 2026-12-17: sections Encoding, Discrete Space, Raw Integer Value, and Double cover the layout and the integer trick.
+  The format bit by bit, and a page where each bit can be flipped. Use for: looking at one value's neighbours. The bit layout has been in the mission since 2026-12-29. Checked 2026-12-17: sections Encoding, Discrete Space, Raw Integer Value, and Double cover the layout and the integer trick.
 - [Reference: "Double-precision floating-point format", Wikipedia](https://en.wikipedia.org/wiki/Double-precision_floating-point_format)
   Sections "binary64" and "Exponent encoding": 1 / 11 / 52 bits, bias 1023, exponent fields 0 and 2047. Read 2026-12-17. Use for: citing the layout, if a lesson needs it.
 - [Article: "Tricks With the Floating-Point Format" by Bruce Dawson, 2012](https://randomascii.wordpress.com/2012/01/11/tricks-with-the-floating-point-format/)
