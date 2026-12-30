@@ -96,10 +96,27 @@ sit above them. How far above is what you choose.</p>
 
 <p>One step was the largest gap in section 1. That came from one way of writing a scaler. Here
 are two scalers, both correct, on the column <span class="n">0.1, 0.2, 0.3</span> of lesson
-0004. The first finds <span class="n">μ</span>, then sums the squared deviations. The second
-sums <span class="n">x</span> and <span class="n">x²</span> in one loop and uses
-<span class="n">Σx² − nμ²</span>, which is the same quantity on paper. On paper the sum of z²
-is <span class="n">n − 1 = 2</span>.</p>
+0004. They differ in how many times they walk the column. A <b>loop</b> here is one walk over
+the rows of the column, from the first row to the last, as one <code>for</code> does in code.
+(Section 1 said "two-pass": a pass is the same thing as a loop.)</p>
+<table>
+  <tr><th class="l">scaler</th><th class="l">what each loop adds up</th><th class="l">sum of squared deviations, on paper</th></tr>
+  <tr><td class="l">two loops</td><td class="l">Loop 1: the 3 values of <span class="n">x</span>, 0.6, so <span class="n">μ = 0.2</span>.<br>Loop 2: the 3 values of <span class="n">(x − μ)²</span></td><td class="l"><span class="n">0.01 + 0 + 0.01 = 0.02</span></td></tr>
+  <tr><td class="l">one loop</td><td class="l">The only loop: the 3 values of <span class="n">x</span>, 0.6, and in the same walk the 3 values of <span class="n">x²</span>, <span class="n">0.01 + 0.04 + 0.09 = 0.14</span></td><td class="l"><span class="n">Σx² − nμ² = 0.14 − 3 × 0.04 = 0.02</span></td></tr>
+</table>
+<p>Why <span class="n">Σx² − nμ²</span>: the one-loop scaler cannot add up
+<span class="n">(x − μ)²</span>, because <span class="n">μ</span> is known only after a full
+walk of the column. <span class="n">x²</span> needs no <span class="n">μ</span>. The two
+forms are equal on paper. Open the square for one row:
+<span class="n">(x − μ)² = x² − 2μx + μ²</span>. Add up the <span class="n">n</span> rows:
+<span class="n">Σx² − 2μ × Σx + nμ²</span>. The sum of the values is
+<span class="n">n</span> times the mean, <span class="n">Σx = nμ</span>, so the middle term
+is <span class="n">2nμ²</span>, and <span class="n">Σx² − 2nμ² + nμ² = Σx² − nμ²</span>.
+With the numbers: <span class="n">0.14 − 0.24 + 0.12 = 0.02</span>.</p>
+<p>Both reach 0.02 on paper, by different arithmetic. Each then divides by
+<span class="n">n − 1</span> and takes the square root for <span class="n">σ</span>. On paper
+the sum of z² is <span class="n">n − 1 = 2</span> for both. Here is what each held in
+<code>f64</code>:</p>
 <table>
   <tr><th class="l">scaler</th><th class="l">sum of z², the f64 held</th><th class="l">gap, in steps</th></tr>
   <tr><td class="l">two loops</td><td class="l">2.0</td><td>0</td></tr>

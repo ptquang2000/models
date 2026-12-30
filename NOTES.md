@@ -87,6 +87,13 @@
   Dawson's "There is no silver bullet. You have to choose wisely." and Muratori's lines 57–67 were re-fetched
   and confirmed that day. Next: check the sheet, record the signed choices, then he writes the comparison and
   `test_scaler`. The mission ends there; ask before starting the next one (the scaler code, then MSE).
+- 2026-12-31: "what is loop in section 2" of lesson 0005. The page said "one loop" and "two loops"
+  without saying what is walked, and section 1 said "two-pass" for the same thing. Section 2 now
+  defines a loop as one walk over the rows and shows what each loop adds up on 0.1, 0.2, 0.3.
+  Not shown back yet; closing question 1 of 0005 asks it.
+  Same day: "why Σx² − nμ² but not Σ(x − nμ)²?" The page gave the one-loop formula with no
+  derivation. Shown (not derived by him): the square opened, `Σx = nμ`. Section 2 now has it.
+  Asked him to check it on 1, 1, 5, 5 (`Σx² = 52`, `nμ² = 36`, difference 16). No answer yet.
 - 2026-12-29: a dialogue from "1 is 2^0, how to present in f64" to his own derivation of the relative
   check (learning records 0011 and 0013). Lesson 0002 got the range and step count subsection, the
   64-bit split, and "the check never divides". The letter `k` had three meanings (a power, the multiple,
