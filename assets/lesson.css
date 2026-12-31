@@ -11,6 +11,7 @@ h1 { font-size:1.7rem; line-height:1.25; margin:0 0 .3rem; }
 h2 { font-size:1.25rem; margin:3rem 0 .6rem; padding-top:1rem; border-top:1px solid var(--line); }
 h3 { font-size:1rem; margin:1.6rem 0 .4rem; }
 p, li { margin:.6rem 0; }
+a { color:var(--acc); }
 .dim { color:var(--dim); }
 code, .n, input, table { font-family: ui-monospace, "DejaVu Sans Mono", Menlo, monospace; font-size:.9em; }
 table { border-collapse:collapse; margin:.8rem 0; }

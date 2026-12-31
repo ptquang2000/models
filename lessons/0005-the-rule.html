@@ -9,385 +9,443 @@
 <body data-key="lesson-rule-">
 
 <h1>The rule: three numbers to sign</h1>
-<p class="dim">Floating-point comparison, lesson 4 of 4. Follows
-<a href="0004-the-zero.html">zero</a>. One page, about 30 minutes, then a sheet. This one
-signs: <code>lessons/rule.typ</code>.</p>
+<p class="dim">Previous: <a href="0004-the-zero.html">zero</a>. Sheet:
+<code>lessons/rule.typ</code>.</p>
 
-<p><b>Why this lesson:</b> Dawson's function has two settings, <code>maxDiff</code> and
-<code>maxRelDiff</code>, and he gives no value for either: "There is no silver bullet. You
-have to choose wisely." Your sheet adds a third question, the numbers written to 2 decimals.
-This page puts numbers under each of the three, so that what you sign is a choice you can
-defend. The page chooses nothing.</p>
+<div class="box">
+<p><b>The question:</b> which allowances does <code>test_scaler</code> use?</p>
+<p><b>Learning outcomes.</b> After this page, you can:</p>
+<ol>
+  <li>say what the multiple k changes, and what a small k and a large k cost.</li>
+  <li>estimate how far a correct program can miss 0.</li>
+  <li>compare the three ways to test a number with 2 decimals.</li>
+  <li>say which part of the rule a later test can keep.</li>
+</ol>
+<p><b>You need:</b> lessons 0002 to 0004 (step, gap, allowance, kind 1 and kind 2, Dawson's two
+checks); your scaler sheet.</p>
+</div>
 
-<p><b>At the end of this page</b> you sign three decisions on <code>lessons/rule.typ</code>
-and fill in the hand cases your comparison must pass. Then you write the comparison.</p>
+<table>
+  <tr><th class="l">decision</th><th class="l">what you choose</th><th class="l">section</th></tr>
+  <tr><td class="l">1</td><td class="l">how many steps the relative check allows</td><td class="l">2</td></tr>
+  <tr><td class="l">2</td><td class="l">the absolute allowance, for an expected 0</td><td class="l">3</td></tr>
+  <tr><td class="l">3</td><td class="l">how to test the numbers with 2 decimals</td><td class="l">4</td></tr>
+</table>
+<p>The page gives the facts for each decision and does not choose. Dawson gives no values either:
+"There is no silver bullet. You have to choose wisely."</p>
 
-<p><b>What this page assumes:</b> lessons 0002 to 0004 (the step, the gap, the allowance,
-kind 1 and kind 2, Dawson's function with its two checks) and your scaler sheet. Nothing else.
-If a word stops you and the page did not explain it first, the page is wrong: tell me the
-word. Ask me anything else that is unclear, at any point.</p>
-
-<p class="dim">How the boxes work: as before. Work on paper, type the number, green or red.
-Where a box asks for a verdict, type 1 for accept and 0 for reject.</p>
+<p class="dim">The boxes: work on paper, then type the number. For a verdict, type 1 for accept and
+0 for reject. If a word is not clear, tell me the word: it is a defect in the page. Ask me any
+question at any time.</p>
 
 <!-- ------------------------------------------------------------------ -->
-<h2>0. From memory</h2>
-<p>No looking at lesson 0004 or at our conversation.</p>
+<h2 id="s0">0. From memory</h2>
+<p>Do not look at lesson 0004.</p>
 <div class="do"><b>Do</b>
-<p>The sheet expects 0 and the program held <span class="n">1e-20</span>. Verdict of
+<p>The sheet expects 0, and the program held <span class="n">1e-20</span>. Verdict of
 <code>gap &lt;= larger * f64::EPSILON</code>, 1 or 0:
-<input class="q" data-a="0" data-tol="0"><br>
-Dawson's function makes an absolute check first and a relative check second. Type 1 for the
-first, 2 for the second. The check that accepts a correct pair near 0:
-<input class="q" data-a="1" data-tol="0">
-The check that accepts a correct pair near 1000:
-<input class="q" data-a="2" data-tol="0"><br>
-A program with no bug computes <span class="n">a − b</span>. On paper
-<span class="n">a</span> and <span class="n">b</span> are equal, both about 50. The step at 50
-is <span class="n">2ᵖ</span>. p = <input class="q" data-a="-47" data-tol="0"><br>
-The result can be about as large as: type 1 for <span class="n">50 × EPSILON</span>, 2 for
+<input class="q" data-a="0" data-tol="0"></p>
+<p>Dawson's function makes the absolute check first and the relative check second. Type 1 for the
+first, 2 for the second.<br>
+The check that accepts a correct pair near 0: <input class="q" data-a="1" data-tol="0"><br>
+The check that accepts a correct pair near 1000: <input class="q" data-a="2" data-tol="0"></p>
+<p>A program with no bug computes <span class="n">a − b</span>. On paper, <span class="n">a</span>
+and <span class="n">b</span> are equal, both about 50.<br>
+The step at 50 is <span class="n">2ᵖ</span>. p = <input class="q" data-a="-47" data-tol="0"><br>
+How large can the result be? Type 1 for about <span class="n">50 × EPSILON</span>, 2 for about
 <span class="n">EPSILON × EPSILON</span>: <input class="q" data-a="1" data-tol="0"></p>
 <p>On paper, one sentence: why does the first box get that verdict?</p>
 <details><summary>Written it? Open to compare.</summary>
-<p>Against an expected 0 the gap is the program's number itself, and the allowance is a tiny
-fraction of that same number. A number is never at most a tiny fraction of itself, unless it
-is 0.</p></details>
+<p>Against an expected 0, the gap is the program's number itself. The allowance is a very small part
+of that same number. So the gap is larger than the allowance, unless the program held exactly
+0.</p></details>
 </div>
 
 <!-- ------------------------------------------------------------------ -->
-<h2>1. What <code>test_scaler</code> faces</h2>
+<h2 id="s1">1. The gaps of a correct scaler</h2>
 
-<p>Every expected number on <code>lessons/scaler.typ</code>, beside what a two-pass scaler held
-(my scratch file, not your code). The kind-1 numbers first:</p>
+<p>I wrote a scaler to check this page. It has no bug. Here is what it held for the expected numbers
+on <code>lessons/scaler.typ</code>.</p>
+
+<p><b>Kind 1, exact on paper.</b> The gap is in steps:</p>
 <table>
-  <tr><th class="l">sheet number</th><th class="l">the f64 held</th><th class="l">gap, in steps</th></tr>
-  <tr><td class="l">every <span class="n">μ</span>: 3, 3, 4, 12, 2</td><td class="l">the same</td><td>0</td></tr>
-  <tr><td class="l">whole-number <span class="n">σ</span>: 2, 3, 2</td><td class="l">the same</td><td>0</td></tr>
+  <tr><th class="l">sheet number</th><th class="l">the <code>f64</code> held</th><th class="l">gap, in steps</th></tr>
+  <tr><td class="l">each μ: 3, 3, 4, 12, 2</td><td class="l">the same</td><td>0</td></tr>
+  <tr><td class="l">whole-number σ: 2, 3, 2</td><td class="l">the same</td><td>0</td></tr>
   <tr><td class="l">whole-number z: −1, 1</td><td class="l">the same</td><td>0</td></tr>
-  <tr><td class="l">every 0 (z of 3, z of 12, sum of z)</td><td class="l">0.0</td><td>0</td></tr>
+  <tr><td class="l">each 0 (z of 3, z of 12, sum of z)</td><td class="l">0.0</td><td>0</td></tr>
   <tr><td class="l">case 1, sum of z² = 3</td><td class="l">3.0000000000000004</td><td>1</td></tr>
 </table>
-<p>The kind-2 numbers:</p>
+<p><b>Kind 2, rounded to 2 decimals.</b> The gap is a plain number:</p>
 <table>
-  <tr><th class="l">sheet number</th><th class="l">the f64 held</th><th class="l">gap</th></tr>
-  <tr><td class="l">case 1, <span class="n">σ</span> = 2.31</td><td class="l">2.309401076758503</td><td>0.0006</td></tr>
+  <tr><th class="l">sheet number</th><th class="l">the <code>f64</code> held</th><th class="l">gap</th></tr>
+  <tr><td class="l">case 1, σ = 2.31</td><td class="l">2.309401076758503</td><td>0.0006</td></tr>
   <tr><td class="l">case 1, z = 0.87</td><td class="l">0.8660254037844387</td><td>0.0040</td></tr>
   <tr><td class="l">case 3, z of 8 = 2.17</td><td class="l">2.165063509461097</td><td>0.0049</td></tr>
   <tr><td class="l">case 4, z of 8 = 1.33</td><td class="l">1.3333333333333333</td><td>0.0033</td></tr>
-  <tr><td class="l">case 5, <span class="n">σ</span> = 1.73</td><td class="l">1.7320508075688772</td><td>0.0021</td></tr>
+  <tr><td class="l">case 5, σ = 1.73</td><td class="l">1.7320508075688772</td><td>0.0021</td></tr>
   <tr><td class="l">case 5, z = 1.15</td><td class="l">1.1547005383792517</td><td>0.0047</td></tr>
   <tr><td class="l">case 5, z = −0.58</td><td class="l">−0.5773502691896258</td><td>0.0026</td></tr>
 </table>
 
 <div class="do"><b>Do</b>
-<p>The largest gap among the kind-1 numbers, in steps:
+<p>The largest gap of the kind-1 numbers, in steps:
 <input class="q" data-a="1" data-tol="0"><br>
-The largest gap among the kind-2 numbers:
+The largest gap of the kind-2 numbers:
 <input class="q" data-a="0.0049" data-tol="0.00006"><br>
-The bound lesson 0003 gave for a kind-2 number rounded once:
+The limit from lesson 0003 for a kind-2 number that was rounded once:
 <input class="q" data-a="0.005" data-tol="0.00001"></p>
 </div>
 
-<p>These are the gaps of a program with no bug. Each decision below is an allowance that must
-sit above them. How far above is what you choose.</p>
+<p>Each allowance that you sign must be at least as large as these gaps. You choose how much
+larger.</p>
 
 <!-- ------------------------------------------------------------------ -->
-<h2>2. Decision 1: how many steps the relative check allows</h2>
+<h2 id="s2">2. Decision 1: how many steps the relative check allows</h2>
 
-<p>One step was the largest gap in section 1. That came from one way of writing a scaler. Here
-are two scalers, both correct, on the column <span class="n">0.1, 0.2, 0.3</span> of lesson
-0004. They differ in how many times they walk the column. A <b>loop</b> here is one walk over
-the rows of the column, from the first row to the last, as one <code>for</code> does in code.
-(Section 1 said "two-pass": a pass is the same thing as a loop.)</p>
+<h3>2.1 Two correct scalers, two different gaps</h3>
+<p>Section 1 measured one way to write a scaler. There is a second correct way. The two differ in
+the count of loops. A <b>loop</b> is one walk over the rows of a column, from the first row to the
+last: one <code>for</code> in code.</p>
+<p>Both need the sum of squared deviations. For the column <span class="n">0.1, 0.2, 0.3</span>, on
+paper:</p>
 <table>
-  <tr><th class="l">scaler</th><th class="l">what each loop adds up</th><th class="l">sum of squared deviations, on paper</th></tr>
-  <tr><td class="l">two loops</td><td class="l">Loop 1: the 3 values of <span class="n">x</span>, 0.6, so <span class="n">μ = 0.2</span>.<br>Loop 2: the 3 values of <span class="n">(x − μ)²</span></td><td class="l"><span class="n">0.01 + 0 + 0.01 = 0.02</span></td></tr>
-  <tr><td class="l">one loop</td><td class="l">The only loop: the 3 values of <span class="n">x</span>, 0.6, and in the same walk the 3 values of <span class="n">x²</span>, <span class="n">0.01 + 0.04 + 0.09 = 0.14</span></td><td class="l"><span class="n">Σx² − nμ² = 0.14 − 3 × 0.04 = 0.02</span></td></tr>
+  <tr><th class="l">scaler</th><th class="l">what each loop adds up</th><th class="l">sum of squared deviations</th></tr>
+  <tr><td class="l">two loops</td>
+      <td class="l">loop 1: x, which gives 0.6, so μ = 0.2<br>loop 2: (x − μ)²</td>
+      <td class="l">0.01 + 0 + 0.01 = 0.02</td></tr>
+  <tr><td class="l">one loop</td>
+      <td class="l">x, which gives 0.6, so μ = 0.2<br>and x², which gives 0.14</td>
+      <td class="l">Σx² − nμ²<br>= 0.14 − 3 × 0.04 = 0.02</td></tr>
 </table>
-<p>Why <span class="n">Σx² − nμ²</span>: the one-loop scaler cannot add up
-<span class="n">(x − μ)²</span>, because <span class="n">μ</span> is known only after a full
-walk of the column. <span class="n">x²</span> needs no <span class="n">μ</span>. The two
-forms are equal on paper. Open the square for one row:
-<span class="n">(x − μ)² = x² − 2μx + μ²</span>. Add up the <span class="n">n</span> rows:
-<span class="n">Σx² − 2μ × Σx + nμ²</span>. The sum of the values is
-<span class="n">n</span> times the mean, <span class="n">Σx = nμ</span>, so the middle term
-is <span class="n">2nμ²</span>, and <span class="n">Σx² − 2nμ² + nμ² = Σx² − nμ²</span>.
-With the numbers: <span class="n">0.14 − 0.24 + 0.12 = 0.02</span>.</p>
-<p>Both reach 0.02 on paper, by different arithmetic. Each then divides by
-<span class="n">n − 1</span> and takes the square root for <span class="n">σ</span>. On paper
-the sum of z² is <span class="n">n − 1 = 2</span> for both. Here is what each held in
-<code>f64</code>:</p>
+<div class="do"><b>Do</b>
+<p>Do the same for the column <span class="n">1, 1, 5, 5</span>, with <span class="n">μ = 3</span>.</p>
+<p><b>Two loops.</b> Loop 2 adds up <span class="n">(x − μ)²</span>: <input class="q" data-id="a1" data-a="16" data-tol="0"></p>
+<p><b>One loop.</b> <span class="n">Σx²</span>: <input class="q" data-id="a2" data-a="52" data-tol="0"> &nbsp;
+<span class="n">nμ²</span>: <input class="q" data-id="a3" data-a="36" data-tol="0"> &nbsp;
+<span class="n">Σx² − nμ²</span>: <input class="q" data-id="a4" data-a="16" data-tol="0"></p>
+</div>
+
+<p>After that, both do the same: divide by <span class="n">n − 1</span>, take the square root for
+<span class="n">σ</span>, and compute each z. On paper, the sum of z² is
+<span class="n">n − 1 = 2</span> for both. In <code>f64</code>, they held:</p>
 <table>
-  <tr><th class="l">scaler</th><th class="l">sum of z², the f64 held</th><th class="l">gap, in steps</th></tr>
+  <tr><th class="l">scaler</th><th class="l">sum of z²</th><th class="l">gap from 2, in steps</th></tr>
   <tr><td class="l">two loops</td><td class="l">2.0</td><td>0</td></tr>
   <tr><td class="l">one loop</td><td class="l">2.000000000000002</td><td>5</td></tr>
 </table>
-<p>Same column, same formula on paper, no bug in either: 0 steps and 5 steps. You have not
-written your scaler yet, so you do not know which of these it will resemble.</p>
+<p>Neither has a bug. The arithmetic is different, so the rounding is different. You have not written
+your scaler, so you do not know its gap.</p>
 
-<p>The relative check you have so far is <code>gap &lt;= larger * f64::EPSILON</code>. Lesson
-0002 section 6 showed that <code>larger * EPSILON</code> is <span class="n">m</span> steps,
-where <span class="n">larger = m × 2ᵉ</span> and <span class="n">m</span> is from 1 up to 2.
-So that check allows 1 to 2 steps and no more, and it rejects the correct one-loop scaler
-above, which is 5 steps out.</p>
+<details><summary>Why is Σx² − nμ² the same as Σ(x − μ)²?</summary>
+<p><b>Why the one-loop scaler needs another form.</b> It cannot add up
+<span class="n">(x − μ)²</span>, because it knows <span class="n">μ</span> only at the end of the
+loop. It can add up <span class="n">x²</span>, which does not need <span class="n">μ</span>.</p>
+<p><b>Why the two forms are equal.</b></p>
+<ol>
+  <li>Open the square for one row:
+      <span class="n">(x − μ)² = x² − 2μx + μ²</span>.</li>
+  <li>Add up the <span class="n">n</span> rows:
+      <span class="n">Σx² − 2μ × Σx + nμ²</span>.</li>
+  <li>The sum of the values is the count times the mean: <span class="n">Σx = nμ</span>. So the
+      middle term is <span class="n">2μ × nμ = 2nμ²</span>.</li>
+  <li>Put it in: <span class="n">Σx² − 2nμ² + nμ² = Σx² − nμ²</span>.</li>
+</ol>
+<p>With the numbers, line 2 is <span class="n">0.14 − 0.24 + 0.12 = 0.02</span>.</p>
+</details>
 
-<p>To allow more steps, make the allowance larger: multiply it by a number. Call that number
-the <b>multiple</b> and write it <span class="n">k</span>. The check becomes
-<code>gap &lt;= larger * k * f64::EPSILON</code>, and it allows <span class="n">k × m</span>
-steps: from <span class="n">k</span> up to <span class="n">2k</span>. With
-<span class="n">k = 1</span> it is the check you already had. In Dawson's function this is
-the setting <code>maxRelDiff</code>: lesson 0004 used
-<code>maxRelDiff = f64::EPSILON</code>, which is <span class="n">k = 1</span>, and a larger
-<span class="n">k</span> is <code>maxRelDiff = k * f64::EPSILON</code>.
-<span class="n">k</span> is the number you sign in decision 1.</p>
-
-<p class="dim">On this page <span class="n">k</span> means only this multiple. Where a box
-asks for a power, the letter is <span class="n">p</span>.</p>
+<h3>2.2 The multiple <span class="n">k</span></h3>
+<p>The check <code>gap &lt;= larger * f64::EPSILON</code> allows <span class="n">m</span> steps,
+from 1 up to 2 (lesson 0002, section 6). So it rejects the correct one-loop scaler, whose gap is 5
+steps.</p>
+<p>To allow more steps, multiply the allowance by a number, the <b>multiple</b>
+<span class="n">k</span>:</p>
+<pre><code>gap &lt;= larger * k * f64::EPSILON</code></pre>
+<table>
+  <tr><th class="l">k</th><th class="l">steps that the check allows</th></tr>
+  <tr><td class="l">1</td><td class="l">from 1 up to 2: the check that you had</td></tr>
+  <tr><td class="l">4</td><td class="l">from 4 up to 8</td></tr>
+  <tr><td class="l">any k</td><td class="l">k × m, so from k up to 2k</td></tr>
+</table>
+<p><span class="n">k</span> is the number that you sign in decision 1. In Dawson's function, it is
+in the setting <code>maxRelDiff</code>, which is <code>k * f64::EPSILON</code>.</p>
 
 <div class="do"><b>Do</b>
 <p>The one-loop result, <span class="n">2.000000000000002</span>, is
-<span class="n">m × 2¹</span> with <span class="n">m</span> almost exactly 1.<br>
-With <span class="n">k = 1</span>, the steps the check allows there, to the nearest whole
-number: <input class="q" data-a="1" data-tol="0">
-Verdict on the 5-step gap: <input class="q" data-a="0" data-tol="0"><br>
-With <span class="n">k = 4</span>, steps allowed: <input class="q" data-a="4" data-tol="0">
-Verdict: <input class="q" data-a="0" data-tol="0"><br>
-With <span class="n">k = 16</span>, steps allowed: <input class="q" data-a="16" data-tol="0">
-Verdict: <input class="q" data-a="1" data-tol="0"></p>
+<span class="n">m × 2¹</span>, with <span class="n">m</span> almost exactly 1. Its gap is 5 steps.
+Give the steps that the check allows there, to the nearest whole number, and the verdict.<br>
+<span class="n">k = 1</span>: steps <input class="q" data-a="1" data-tol="0">
+verdict <input class="q" data-a="0" data-tol="0"><br>
+<span class="n">k = 4</span>: steps <input class="q" data-a="4" data-tol="0">
+verdict <input class="q" data-a="0" data-tol="0"><br>
+<span class="n">k = 16</span>: steps <input class="q" data-a="16" data-tol="0">
+verdict <input class="q" data-a="1" data-tol="0"></p>
 </div>
 
-<p>A small <span class="n">k</span> rejects a correct program. What does a large one cost? It
-hides any bug whose gap is under the allowance. So look at the size of a real bug. Suppose
-<code>fit</code> divides by <span class="n">n</span> where you signed
-<span class="n">n − 1</span>. On <span class="n">1, 1, 5, 5</span> it holds
-<span class="n">σ = 2</span>, and the sum of z² comes out as 4 where the sheet says 3.</p>
+<h3>2.3 The cost of a large <span class="n">k</span></h3>
+<p>A small <span class="n">k</span> can reject a correct program. A large <span class="n">k</span>
+can accept a bug, if the gap of the bug is within the allowance. So look at the gap of a real
+bug.</p>
+<p>Suppose that <code>fit</code> divides by <span class="n">n</span>, and you signed
+<span class="n">n − 1</span>. On <span class="n">1, 1, 5, 5</span>, it holds
+<span class="n">σ = 2</span>. The sum of z² is then 4, and the sheet says 3.</p>
 
 <div class="do"><b>Do</b>
-<p>The gap between that 4 and the sheet's 3: <input class="q" data-a="1" data-tol="0"><br>
-With <span class="n">k = 16</span>, the allowance at 4 is
+<p>The gap between 4 and 3: <input class="q" data-a="1" data-tol="0"></p>
+<p><b><span class="n">k = 16</span>.</b> The allowance at 4 is
 <span class="n">4 × 16 × 2.22e-16 = 1.42 × 10ᵖ</span>. p =
-<input class="q" data-a="-14" data-tol="0"><br>
-Verdict on the bug: <input class="q" data-a="0" data-tol="0"><br>
-The same bug with <span class="n">k = 1000000</span>: the allowance is
+<input class="q" data-a="-14" data-tol="0">
+Verdict on the bug: <input class="q" data-a="0" data-tol="0"></p>
+<p><b><span class="n">k = 1000000</span>.</b> The allowance at 4 is
 <span class="n">8.88 × 10ᵖ</span>. p = <input class="q" data-a="-10" data-tol="0">
-Verdict: <input class="q" data-a="0" data-tol="0"></p>
+Verdict on the bug: <input class="q" data-a="0" data-tol="0"></p>
 </div>
 
-<p>The bug's gap is 1. The rounding of a correct scaler is near
-<span class="n">1e-15</span>. Between them lie about fifteen powers of ten, and the multiple
-can sit anywhere in that space without accepting this bug or rejecting that rounding. What
-you sign is where. Three ways people settle it:</p>
+<p>The gap of the bug is 1. The gap of a correct scaler is near <span class="n">1e-15</span>. There
+is much space between them, and many values of <span class="n">k</span> separate the two.</p>
+
+<h3>2.4 Three ways to choose <span class="n">k</span></h3>
 <ul>
-  <li>Sign a small multiple now. If your scaler is correct and the test rejects it, measure
-      the gap in steps and sign again, with the measurement recorded.</li>
-  <li>Sign a multiple with room above the largest gap measured so far (5 steps, on a column
-      that is not on your sheet).</li>
-  <li>Measure first, as Casey Muratori's tester does (lesson 0003 section 5): print the
-      largest gap your scaler shows on the hand cases, then sign.</li>
+  <li><b>Start small.</b> If the test rejects your correct scaler, measure the gap in steps. Then
+      sign a new <span class="n">k</span>, and record the measurement.</li>
+  <li><b>Start with room.</b> Sign a <span class="n">k</span> above the largest gap measured so far:
+      5 steps.</li>
+  <li><b>Measure first.</b> Print the largest gap of your scaler on the hand cases, then sign.
+      Muratori's program works this way (lesson 0003, section 5).</li>
 </ul>
 
 <!-- ------------------------------------------------------------------ -->
-<h2>3. Decision 2: the absolute allowance, for an expected 0</h2>
+<h2 id="s3">3. Decision 2: the absolute allowance, for an expected 0</h2>
 
-<p>Lesson 0004 section 5: a correct program's miss at 0 is about one step <em>at the numbers
-it subtracted</em>, and Dawson sizes <code>maxDiff</code> as "something like
-<span class="n">maxInput × EPSILON</span>". In the scaler the subtraction is
-<span class="n">x − μ</span>, then a division by <span class="n">σ</span>.</p>
+<h3>3.1 How far a correct scaler can miss 0</h3>
+<p>The miss comes from the step at the numbers that the program subtracted (lesson 0004, section 2).
+Dawson's estimate is "something like maxInput * FLT_EPSILON". For an <code>f64</code>, that is the
+largest input times <code>f64::EPSILON</code>. The scaler subtracts <span class="n">x − μ</span>,
+and then divides by <span class="n">σ</span>.</p>
 
 <div class="do"><b>Do</b>
 <p>The largest input on your scaler sheet (case 5):
 <input class="q" data-a="14" data-tol="0"><br>
 <span class="n">14 × 2.22e-16 = 3.1 × 10ᵖ</span>. p =
 <input class="q" data-a="-15" data-tol="0"><br>
-The smallest <span class="n">σ</span> on the sheet is 1.73. Dividing the leftover by a number
-above 1 makes it: type 1 for smaller, 2 for larger:
+The smallest <span class="n">σ</span> on the sheet is 1.73. What does a division by it do to the
+miss? Type 1 for smaller, 2 for larger:
 <input class="q" data-a="1" data-tol="0"></p>
 </div>
 
-<p>So on this sheet a correct program's miss at 0 is at most a few times
-<span class="n">1e-15</span>. In the column 0.1, 0.2, 0.3 it was
-<span class="n">2.78e-16</span>: a smaller input, but a <span class="n">σ</span> of 0.1, which
-multiplied the leftover by ten.</p>
+<p>So on this sheet, expect a miss of at most a few times <span class="n">1e-15</span>. A small
+<span class="n">σ</span> makes the miss larger. In the column 0.1, 0.2, 0.3,
+<span class="n">σ</span> was 0.1, and the division multiplied the miss by ten.</p>
 
-<p>The cost is the floor of lesson 0004: below <code>maxDiff</code>, every number equals every
-other. Three candidate values, and what each does:</p>
+<h3>3.2 What each size accepts</h3>
 <table>
   <tr><th class="l">expected</th><th class="l">program held</th><th class="l"><code>maxDiff</code> 1e-15</th><th class="l">1e-12</th><th class="l">1e-9</th></tr>
   <tr><td class="l">0</td><td class="l">−2.78e-16</td><td class="l">accept</td><td class="l">accept</td><td class="l">accept</td></tr>
   <tr><td class="l">0</td><td class="l">3.1e-15</td><td class="l">reject</td><td class="l">accept</td><td class="l">accept</td></tr>
   <tr><td class="l">0</td><td class="l">1e-10</td><td class="l">reject</td><td class="l">reject</td><td class="l">accept</td></tr>
 </table>
+<p>The cost is the floor of lesson 0004: below <code>maxDiff</code>, all numbers are equal. Does the
+floor hide a number on your sheet?</p>
 
 <div class="do"><b>Do</b>
-<p>The smallest expected number on your sheet that is not 0, sign dropped:
+<p>The smallest expected number on your sheet that is not 0, without its sign:
 <input class="q" data-a="0.58" data-tol="0.001"><br>
-Suppose the program held 0 where the sheet says that number. With
-<code>maxDiff = 1e-9</code>, does the absolute check accept? 1 or 0:
+Suppose that the program held 0 where the sheet has that number. With
+<code>maxDiff = 1e-9</code>, does the absolute check accept it? 1 or 0:
 <input class="q" data-a="0" data-tol="0"><br>
 A program held <span class="n">1e-10</span> where the sheet says 0. That is about
-<span class="n">3 × 10ᵖ</span> times the <span class="n">3.1e-15</span> a correct program
-could leave. p = <input class="q" data-a="4" data-tol="0"></p>
+<span class="n">3 × 10ᵖ</span> times the <span class="n">3.1e-15</span> from section 3.1. p =
+<input class="q" data-a="4" data-tol="0"></p>
 </div>
 
-<p>On this sheet no real expected number is anywhere near any of the three candidates, so the
-floor hides nothing you wrote down. What the value decides is the last row: is a
-<span class="n">1e-10</span> where the paper says 0 rounding, or a bug? Nothing on the sheet
-forces the answer. It is yours.</p>
+<p>None of the three sizes hides a number on your sheet. They differ in the last row of the table:
+if the program holds <span class="n">1e-10</span> and the paper says 0, is that rounding or a bug?
+The sheet does not answer that. You do.</p>
 
 <!-- ------------------------------------------------------------------ -->
-<h2>4. Decision 3: the numbers written to 2 decimals</h2>
+<h2 id="s4">4. Decision 3: the numbers with 2 decimals</h2>
 
-<p>Seven numbers on the sheet are kind 2. Their gaps (section 1) run to
-<span class="n">0.0049</span>, which is about ten million million steps. No multiple from
-section 2 and no floor from section 3 accepts them. There are three ways out. Each is shown on
-case 1's <span class="n">σ</span>, against a correct program and against the program that
-divides by <span class="n">n</span>.</p>
+<p>The sheet has seven kind-2 numbers. Their gaps go up to <span class="n">0.0049</span>, which is
+more than <span class="n">10¹²</span> steps. The allowances of sections 2 and 3 are far smaller, so
+those checks reject all seven. There are three ways to test such a number.</p>
 
-<h3>Way A: a second absolute allowance, 0.005, for kind-2 numbers</h3>
-<p>The sheet stays as it is. The test passes <code>maxDiff = 0.005</code> when the expected
-number is kind 2.</p>
+<h3>4.1 The three ways</h3>
+<p>The example is <span class="n">σ</span> of case 1.</p>
+<ul>
+  <li><b>Way A: a second absolute allowance.</b> The sheet stays as it is. For a kind-2 number, the
+      test uses <code>maxDiff = 0.005</code>.</li>
+  <li><b>Way B: more decimals on the sheet.</b> With 6 decimals, <span class="n">σ = 2.309401</span>.
+      The sheet's step is <span class="n">0.000001</span>, so its largest gap is
+      <span class="n">0.0000005</span>.</li>
+  <li><b>Way C: an exact relation.</b> On paper, <span class="n">σ² = 16/3</span>, so
+      <span class="n">3 × σ² = 16</span>. The number 16 is kind 1. The test computes
+      <span class="n">3 × σ × σ</span> from the program's <span class="n">σ</span>, and compares it
+      with 16 by the rule of sections 2 and 3. Your sheet has one such relation already: the sum of
+      z² is <span class="n">n − 1</span>.</li>
+</ul>
 
-<h3>Way B: write the sheet to more decimals</h3>
-<p>To 6 decimals, <span class="n">σ = 2.309401</span>. The sheet's step is then
-<span class="n">0.000001</span> and its largest gap is half of that.</p>
-
-<h3>Way C: check an exact relation in place of the rounded number</h3>
-<p>On paper, <span class="n">σ² = 16 / 3</span>, so <span class="n">3 × σ² = 16</span>. That
-is a kind-1 number: the test computes <span class="n">3 × σ × σ</span> from the program's
-<span class="n">σ</span> and compares it with 16 under the rule of sections 2 and 3. Your
-sheet already has one such relation: the sum of z² is <span class="n">n − 1</span>.</p>
-
+<h3>4.2 Each way against a correct program and a bug</h3>
+<p>The bug is the one from section 2.3: it divides by <span class="n">n</span>, so it holds
+<span class="n">σ = 2</span>.</p>
 <table>
-  <tr><th class="l">way</th><th class="l">the check</th><th class="l">correct program</th><th class="l">divides by <span class="n">n</span></th></tr>
-  <tr><td class="l">A</td><td class="l"><span class="n">σ</span> against 2.31, allowance 0.005</td><td class="l">gap 0.0006: accept</td><td class="l"><span class="n">σ = 2</span>, gap 0.31: reject</td></tr>
-  <tr><td class="l">B</td><td class="l"><span class="n">σ</span> against 2.309401, allowance 0.0000005</td><td class="l">gap 0.00000008: accept</td><td class="l">gap 0.31: reject</td></tr>
-  <tr><td class="l">C</td><td class="l"><span class="n">3 × σ²</span> against 16, a few steps</td><td class="l">15.999999999999998, 1 step: accept</td><td class="l">12, gap 4: reject</td></tr>
-  <tr><td class="l">C, a poor relation</td><td class="l"><span class="n">z × σ</span> against <span class="n">x − μ</span>, at <span class="n">x = 5</span></td><td class="l">2.0: accept</td><td class="l"><span class="n">1 × 2 = 2.0</span>: accept</td></tr>
+  <tr><th class="l">way</th><th class="l">the check</th><th class="l">correct program</th><th class="l">the bug</th></tr>
+  <tr><td class="l">A</td><td class="l">σ against 2.31, allowance 0.005</td><td class="l">gap 0.0006: accept</td><td class="l">gap 0.31: reject</td></tr>
+  <tr><td class="l">B</td><td class="l">σ against 2.309401, allowance 0.0000005</td><td class="l">gap 0.00000008: accept</td><td class="l">gap 0.31: reject</td></tr>
+  <tr><td class="l">C</td><td class="l">3 × σ² against 16, a few steps</td><td class="l">15.999999999999998, 1 step: accept</td><td class="l">12, gap 4: reject</td></tr>
 </table>
+<p>All three find this bug. But way C needs a good relation. Here is a poor one, at
+<span class="n">x = 5</span>:</p>
+<table>
+  <tr><th class="l">the check</th><th class="l">correct program</th><th class="l">the bug</th></tr>
+  <tr><td class="l">z × σ against x − μ = 2</td><td class="l">2.0: accept</td><td class="l">1 × 2 = 2.0: accept</td></tr>
+</table>
+<p>The program made z by dividing by its own <span class="n">σ</span>. If you multiply by the same
+<span class="n">σ</span>, you get <span class="n">x − μ</span> again, for a right or a wrong
+<span class="n">σ</span>. A relation is useful only if a wrong program breaks it.</p>
 
-<p>All three ways catch the divisor bug. The last row is a warning about way C: the relation
-<span class="n">z × σ = x − μ</span> is true for <em>any</em>
-<span class="n">σ</span>, right or wrong, because z was made by dividing by that same
-<span class="n">σ</span>. A relation only tests what it would break for.</p>
-
+<h3>4.3 The limits of way A</h3>
 <div class="do"><b>Do</b>
-<p><b>What way A cannot see.</b> A program holds <span class="n">σ = 2.3140</span> where the
-truth is <span class="n">2.3094</span>. Its gap from the sheet's 2.31:
+<p><b>A small error.</b> A program holds <span class="n">σ = 2.3140</span>, and the truth is
+<span class="n">2.3094</span>. Its gap from the sheet's 2.31:
 <input class="q" data-a="0.004" data-tol="0.00001">
-Verdict with allowance 0.005: <input class="q" data-a="1" data-tol="0"><br>
-<b>What way A does to a sheet that rounds in the middle.</b> The sheet says 2.16 (your first
-answer to case 3), the program held <span class="n">2.165064</span>. The gap, to 4 decimals:
+Verdict with allowance 0.005: <input class="q" data-a="1" data-tol="0"></p>
+<p><b>A sheet that rounded twice.</b> The sheet says 2.16, and the program held
+<span class="n">2.165064</span>. The gap, to 4 decimals:
 <input class="q" data-a="0.0051" data-tol="0.00006">
-Verdict: <input class="q" data-a="0" data-tol="0"><br>
-<b>What happens if 0.005 is used for every number.</b> The sheet says
-<span class="n">μ = 3</span>, kind 1. A program held <span class="n">3.004</span>. Verdict with
-<code>maxDiff = 0.005</code>: <input class="q" data-a="1" data-tol="0"><br>
-With <code>maxDiff = 1e-12</code> and <span class="n">k = 16</span>:
+Verdict: <input class="q" data-a="0" data-tol="0"></p>
+<p><b>0.005 for a kind-1 number.</b> The sheet says <span class="n">μ = 3</span>, and a program held
+<span class="n">3.004</span>. Verdict with <code>maxDiff = 0.005</code>:
+<input class="q" data-a="1" data-tol="0"><br>
+Verdict with <code>maxDiff = 1e-12</code> and <span class="n">k = 16</span>:
 <input class="q" data-a="0" data-tol="0"></p>
 </div>
 
-<p>What each way costs:</p>
+<h3>4.4 What each way costs</h3>
 <table>
-  <tr><th class="l">way</th><th class="l">the smallest wrong result it can see</th><th class="l">what it asks of you</th></tr>
-  <tr><td class="l">A</td><td class="l">a gap above 0.005</td><td class="l">The sheet rounds once, at the end. The test says, for each expected number, which kind it is</td></tr>
-  <tr><td class="l">B</td><td class="l">a gap above 0.0000005</td><td class="l">The seven numbers redone on paper to 6 decimals, square roots included</td></tr>
-  <tr><td class="l">C</td><td class="l">a few steps</td><td class="l">A relation for each of the seven numbers, each one chosen so that a wrong program breaks it</td></tr>
+  <tr><th class="l">way</th><th class="l">it can find an error of</th><th class="l">what you must do</th></tr>
+  <tr><td class="l">A</td><td class="l">about 0.005 or more</td><td class="l">Round once, at the end. Mark each expected number in the test as kind 1 or kind 2</td></tr>
+  <tr><td class="l">B</td><td class="l">about 0.0000005 or more</td><td class="l">Compute the seven numbers again on paper, to 6 decimals</td></tr>
+  <tr><td class="l">C</td><td class="l">a few steps or more</td><td class="l">Find a relation for each of the seven numbers that a wrong program breaks</td></tr>
 </table>
-<p>The ways can be mixed: one for <span class="n">σ</span>, another for z. And a gap of 0.004
-on a <span class="n">σ</span> near 2.3 is a miss of about 2 parts in 1000. Whether a test for
-a scaler has to see that is the judgement you sign.</p>
+<p>You can mix the ways: one for <span class="n">σ</span>, and another for z. To decide, ask: must
+<code>test_scaler</code> find an error of 0.004 in a <span class="n">σ</span> near 2.3? That is
+about 2 parts in 1000.</p>
 
 <!-- ------------------------------------------------------------------ -->
-<h2>5. Does the rule travel?</h2>
+<h2 id="s5">5. Which part of the rule later tests can keep</h2>
 
-<p>Every later model returns <code>f64</code>, and its inputs will not be scaled. Suppose a
-later test works with house prices near <span class="n">250000</span>, and suppose the rule
-you carried over has <code>maxDiff = 1e-12</code> and <span class="n">k = 16</span>. (Those
-values are an example. They are not a suggestion.)</p>
+<p>Later models also return <code>f64</code>, and some of their inputs are not scaled. Suppose that a
+test has house prices near <span class="n">250000</span>. Suppose that its rule is
+<code>maxDiff = 1e-12</code> and <span class="n">k = 16</span>. These values are only an example.</p>
 
 <div class="do"><b>Do</b>
-<p>250000 lies in the range <span class="n">2¹⁷ = 131072</span> up to
-<span class="n">2¹⁸</span>. The step there is <span class="n">2ᵖ</span>. p =
+<p>250000 is in the range <span class="n">2¹⁷ = 131072</span> up to <span class="n">2¹⁸</span>. The
+step there is <span class="n">2ᵖ</span>. p =
 <input class="q" data-a="-35" data-tol="0"><br>
-In decimal that is <span class="n">2.91e-11</span>. The program held 1 step above an expected
-250000. Does the absolute check accept? <input class="q" data-a="0" data-tol="0">
-Does the relative check, which allows 16 to 32 steps at any size?
-<input class="q" data-a="1" data-tol="0"><br>
-Now an expected 0: the program subtracted two prices that are equal on paper, and what is
-left is 1 step at 250000, <span class="n">2.91e-11</span>. The relative check accepts nothing
-against 0. Does the absolute check, <code>maxDiff = 1e-12</code>, accept?
-<input class="q" data-a="0" data-tol="0"></p>
+In decimal, that step is <span class="n">2.91e-11</span>.</p>
+<p><b>Expected 250000.</b> The program held 1 step above it.<br>
+Does the absolute check accept it? <input class="q" data-a="0" data-tol="0"><br>
+Does the relative check accept it? It allows from 16 up to 32 steps.
+<input class="q" data-a="1" data-tol="0"></p>
+<p><b>Expected 0.</b> The program subtracted two prices that are equal on paper. The result was 1
+step at 250000, <span class="n">2.91e-11</span>. The relative check accepts nothing against 0. Does
+the absolute check accept it? <input class="q" data-a="0" data-tol="0"></p>
 </div>
 
-<p>The relative check travels: it is counted in steps, and steps scale with the number. The
-absolute allowance does not travel. It was sized from inputs of about 14, and at 250000 it
-rejects a correct program. Dawson's sentence from lesson 0004 again: the absolute allowance
-"is dependent on the algorithm and the inputs." So the multiple can be signed once, and the
-absolute allowance is signed per test, from that test's inputs.</p>
+<table>
+  <tr><th class="l">setting</th><th class="l">for a new test</th><th class="l">reason</th></tr>
+  <tr><td class="l">the multiple k</td><td class="l">does not depend on the size of the inputs</td><td class="l">it counts steps, and the step grows with the number</td></tr>
+  <tr><td class="l">the absolute allowance</td><td class="l">choose it again</td><td class="l">it came from inputs of about 14. At 250000 it rejects a correct program</td></tr>
+</table>
+<p>If a later program does many more operations than the scaler, measure its gap in steps before you
+keep <span class="n">k</span> (lesson 0003, section 1).</p>
 
 <!-- ------------------------------------------------------------------ -->
-<h2>6. Sign</h2>
+<h2>Check yourself</h2>
+
+<h3>Can you?</h3>
+<p>These are the learning outcomes again. If an answer is no, go back to the section.</p>
+<ul>
+  <li>Say what the multiple k changes, and what a small k and a large k cost. <a href="#s2">[section 2]</a></li>
+  <li>Estimate how far a correct program can miss 0. <a href="#s3">[section 3]</a></li>
+  <li>Compare the three ways to test a number with 2 decimals. <a href="#s4">[section 4]</a></li>
+  <li>Say which part of the rule a later test can keep. <a href="#s5">[section 5]</a></li>
+</ul>
+
+<h3>Test exercise</h3>
+<p>New numbers, and no new ideas. Do it on paper first.</p>
+<div class="do"><b>Do</b>
+<p>Use this example rule: <code>maxDiff = 1e-10</code> and <span class="n">k = 8</span>. It is not a
+suggestion. At 1000000, the step is <span class="n">1.16e-10</span>, and the relative allowance is
+<span class="n">1000000 × 8 × EPSILON = 1.78e-9</span>. Type <b>1</b> if the absolute check accepts,
+<b>2</b> if the relative check accepts, <b>0</b> if the rule rejects.</p>
+<table>
+  <tr><th class="l">expected</th><th class="l">program held</th><th class="l">gap</th><th>1, 2 or 0</th></tr>
+  <tr><td class="l">100</td><td class="l">4 steps above 100</td><td class="l">5.68e-14</td><td><input class="q" data-id="t1" data-a="1" data-tol="0"></td></tr>
+  <tr><td class="l">0</td><td class="l">1e-9</td><td class="l">1e-9</td><td><input class="q" data-id="t2" data-a="0" data-tol="0"></td></tr>
+  <tr><td class="l">1000000</td><td class="l">4 steps above 1000000</td><td class="l">4.66e-10</td><td><input class="q" data-id="t3" data-a="2" data-tol="0"></td></tr>
+  <tr><td class="l">1000000</td><td class="l">20 steps above 1000000</td><td class="l">2.33e-9</td><td><input class="q" data-id="t4" data-a="0" data-tol="0"></td></tr>
+  <tr><td class="l">3.14, kind 2</td><td class="l">3.1416</td><td class="l">0.0016</td><td><input class="q" data-id="t5" data-a="0" data-tol="0"></td></tr>
+</table>
+</div>
+
+<!-- ------------------------------------------------------------------ -->
+<h2 id="s6">6. Sign</h2>
 
 <p>Open <code>lessons/rule.typ</code>. It has two parts.</p>
 <ol>
-  <li><b>Three choices, each with its reason.</b> The multiple <span class="n">k</span>
-      (section 2). The absolute allowance for <code>test_scaler</code> (section 3). The way
-      for the kind-2 numbers (section 4). A reason is a number from this page or from your
+  <li><b>Three choices, each with its reason.</b> A reason is a number from this page or from your
       own run.</li>
-  <li><b>Hand cases for the comparison itself.</b> Eight pairs. For each you write the
-      verdict <em>your signed rule</em> gives, and which check gave it. These become the test
-      of your comparison function, the same way the scaler cases become
-      <code>test_scaler</code>: paper first, then the test, then the code.</li>
+  <li><b>Ten hand cases for the comparison.</b> For each case, write the verdict of <em>your</em>
+      rule, and which check gave it. These cases become the test of your comparison function.</li>
 </ol>
-<p>Tell me when the sheet is filled. I check each case against the choices you signed, and I
-substitute the number wherever yours differs. Then the comparison is yours to write.
-<code>x.abs()</code> is the absolute value and <code>x.next_up()</code> is the neighbour above
-<span class="n">x</span>; both are on the <code>f64</code> page of the Rust documentation.</p>
+<p>Tell me when the sheet is full. I check each case against the choices that you signed. Then you
+write the test, and then the comparison. Two functions help: <code>x.abs()</code> is the absolute
+value, and <code>x.next_up()</code> is the neighbour above.</p>
 
 <div class="box">
-<p><b>What you have now.</b> A correct scaler's kind-1 results are 0 to a few steps from the
-paper (measured: 0, 1 and 5), and a real bug is about fifteen powers of ten above that. A
-correct miss at 0 on your sheet is a few times <span class="n">1e-15</span>, sized from the
-largest input. A kind-2 number is up to 0.005 from the truth, and there are three ways to
-test it: a second allowance, more decimals, or an exact relation. The relative multiple
-travels to later tests. The absolute allowance is chosen again for each one.</p>
+<p><b>What you have now.</b></p>
+<ul>
+  <li><b>Decision 1.</b> The measured gaps of correct scalers are 0, 1 and 5 steps. The bug has a gap
+      of 1, which is about <span class="n">10¹⁵</span> times larger.</li>
+  <li><b>Decision 2.</b> On your sheet, expect a miss at 0 of at most a few times
+      <span class="n">1e-15</span>. It comes from the largest input.</li>
+  <li><b>Decision 3.</b> A kind-2 number has a gap of up to 0.005. You can test it with a second
+      allowance, more decimals, or an exact relation.</li>
+</ul>
 </div>
 
 <!-- ------------------------------------------------------------------ -->
-<h2>7. Read, then come back</h2>
+<h2 id="s7">7. Read, then come back</h2>
 
-<p><b>Primary source for this lesson:</b> Casey Muratori,
+<p><b>Primary source:</b> Casey Muratori,
 <a href="https://github.com/cmuratori/computer_enhance/blob/main/perfaware/part4/listing_0172_reference_haversine.cpp"><code>listing_0172_reference_haversine.cpp</code></a>,
-lines 57–67, the function <code>ApproxAreEqual</code>. Eleven lines of C++. It is a signed
-rule in a real test: one absolute allowance, no relative check, and a comment that says what
-the allowance trades. While reading, answer on paper: his answers are distances on the Earth
-in kilometres, all of a known size. Which of your three decisions did that fact let him
-skip?</p>
+lines 57–67, the function <code>ApproxAreEqual</code>. It is a rule that somebody signed for real
+code: one absolute allowance, no relative check, and a comment that explains the allowance.</p>
+<p>Answer on paper while you read. His answers are distances on the Earth in kilometres, so he knows
+their size. Which of your three decisions did he not need, because of that fact?</p>
 
 <h3>Next time, from memory</h3>
-<p>Asked when you bring the sheet. No answers here.</p>
+<p>I ask these when you bring the sheet. There are no answers here.</p>
 <ol>
-  <li>Two correct scalers gave a sum of z² that was 0 steps and 5 steps from the paper. What
-      was different between them?</li>
+  <li>Two correct scalers gave a sum of z² that was 0 steps and 5 steps from the paper. What was
+      different between them?</li>
   <li>Why is <span class="n">z × σ = x − μ</span> a poor relation to test?</li>
-  <li>A later test has inputs near 250000. Which part of your rule carries over unchanged,
-      and which part has to be chosen again?</li>
+  <li>A later test has inputs near 250000. Which part of your rule can you keep, and which part must
+      you choose again?</li>
 </ol>
 
 <h2>Sources</h2>
-<p class="dim">Cited so you can trust the page. Every number on it was recomputed with
-<code>rustc 1.100.1</code> on 2026-12-21, with a two-loop and a one-loop scaler that divide by
-<span class="n">n − 1</span> and a transcription of Dawson's function to <code>f64</code> (my
-scratch file, not your code). Bruce Dawson,
+<p class="dim">The numbers were recomputed with <code>rustc 1.101.0</code> on 2027-01-01, with a
+two-loop and a one-loop scaler that divide by <span class="n">n − 1</span>, and Dawson's function
+written for <code>f64</code>. Section 1 uses the two-loop scaler. Bruce Dawson,
 <a href="https://randomascii.wordpress.com/2012/02/25/comparing-floating-point-numbers-2012-edition/">"Comparing
-Floating Point Numbers, 2012 Edition"</a>: section "Know what you're doing" for the quotation
-in the opening; section "Infernal zero" for the two quotations on the absolute allowance.
-Casey Muratori, <i>Computer, Enhance!</i>, Part 4,
-<code>listing_0172_reference_haversine.cpp</code>, lines 57–67, pinned 2026-12-14. Rust
-standard library, primitive type
-<a href="https://doc.rust-lang.org/std/primitive.f64.html"><code>f64</code></a>:
-<code>abs</code>, <code>next_up</code>, <code>EPSILON</code>. Your own record,
-<code>PROGRESS.md</code>: the scaler hand cases, and case 3 first written as 2.16.</p>
+Floating Point Numbers, 2012 Edition"</a>: section "Know what you're doing" for the quotation at the
+start; section "Infernal zero" for the quotation in section 3. Casey Muratori,
+<i>Computer, Enhance!</i>, Part 4, <code>listing_0172_reference_haversine.cpp</code>, lines 57–67,
+pinned 2026-12-14. Rust standard library, primitive type
+<a href="https://doc.rust-lang.org/std/primitive.f64.html"><code>f64</code></a>: <code>abs</code>,
+<code>next_up</code>, <code>EPSILON</code>.</p>
 
 <div id="score"></div>
 

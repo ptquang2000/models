@@ -8,6 +8,7 @@
 - **A dialogue cleared what four lessons did not** (2026-12-29). He asked one small thing at a time, each answer was a few lines with a table, and he wrote the next formula himself for a check. If a lesson leaves "a foggy picture", do this and do not write one more lesson. The teacher's reading, which he has not confirmed: the lessons gave the step in words and by range, and the one formula with the step count in it was missing.
 - **Write the noun after each count.** He read "the other adds 1000" as adding the number 1000.
 - **Teach both sides of a comparison.** Never assert one side.
+- **He wants the style of a self-study textbook** (2027-01-01). He called the explanations "very messy", and asked for the style of the most recommended textbook for a self-taught person. The teacher chose Stroud; the form is in `AGENTS.md`, *Lesson*.
 
 ## Open items to ask again
 
@@ -19,6 +20,13 @@
 - The four new boxes in lesson 0002 section 3 (0013).
 
 ## Working notes
+
+- 2027-01-01: lessons 0001 to 0005 were rewritten in Stroud's form. The section numbers and the old
+  boxes are the same, so older notes, the sheets and his saved entries still point to the right
+  place. New boxes have a `data-id`: `a…` in a section, `t…` in the test exercise. He has not done
+  them. In lesson 0005 section 2.1, the boxes on 1, 1, 5, 5 ask the open check of 2026-12-31
+  (`Σx²`, `nμ²`, the difference). The derivation of `Σx² − nμ²` is still *shown*, in a `<details>`.
+  A power is `p` on every page now; 0003 and 0004 used `k`.
 
 - `/teach floating-point comparison` was started on 2026-12-14 inside the models workspace.
   On 2026-12-29 the workspace took the layout of the `teach` skill: evidence of learning is in

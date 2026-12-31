@@ -59,10 +59,24 @@ A lesson is one **self-contained** HTML page for the step in front of him,
   and teaches everything else itself, before the first question that needs it. This rule
   exists because the first workspace asked before it taught; his words: "I can not make any
   progress on my own."
+- **Programmed, as in Stroud.** The model is K. A. Stroud, *Engineering Mathematics* (pin in
+  `RESOURCES.md`, section *Teaching method*). The page has these parts, in this order:
+  1. *Learning outcomes*: what he can do after the page, as a numbered list.
+  2. *From memory*: boxes on the lesson before.
+  3. *Frames*: one idea each, in a few lines, and then a box that he must answer before the
+     next idea. For a new procedure, work one case in full, give the next with blanks, then
+     give one that he does alone.
+  4. *Can you?*: the learning outcomes again, each with a link to its section.
+  5. *Test exercise*: new numbers, no new idea, no trick.
+  6. *Next time, from memory*: the questions that open the next lesson.
+- **One line of argument.** The page holds the explanation only. Dates, his past answers and the
+  history of the page go in `NOTES.md`. A side question goes in a `<details>`. A fix rewrites
+  the passage in place.
 - **Numbers first.** Two contrasting small cases, then the definition, then the symbol.
 - **The math follows the build.** Teach what this step needs, at the depth it needs.
 - **Practice checks itself.** Each box answers right or wrong and withholds the number. Hand
-  cases that become test fixtures come from his paper; check them from the sheet.
+  cases that become test fixtures come from his paper; check them from the sheet. Give each
+  new box a `data-id`, because `assets/check.js` saves his entries by it.
 - **Sources are cited for trust**, by section and printed page. Assign reading only when it
   is reachable, and then as a small fixed set of problems.
 - **Second use.** Styles, scripts, templates, and new kinds of file stay inside the lesson

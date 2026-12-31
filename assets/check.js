@@ -1,5 +1,6 @@
 // Self-check for lesson pages: each input.q holds its expected number in data-a (data-tol optional).
-// Entries are kept in localStorage under <body data-key>.
+// Entries are kept in localStorage under <body data-key> plus the box's data-id. A box with no
+// data-id uses its position among the boxes with no data-id, so keep those in order.
 (function () {
   var boxes = Array.prototype.slice.call(document.querySelectorAll('input.q'));
   var score = document.getElementById('score');
@@ -22,13 +23,15 @@
     var right = boxes.filter(function (b) { return b.classList.contains('ok'); }).length;
     score.textContent = right + ' / ' + boxes.length + ' checked';
   }
-  boxes.forEach(function (box, index) {
+  var position = 0;
+  boxes.forEach(function (box) {
+    var slot = KEY + (box.dataset.id || position++);
     box.setAttribute('inputmode', 'decimal');
     box.setAttribute('autocomplete', 'off');
-    try { box.value = localStorage.getItem(KEY + index) || ''; } catch (e) {}
+    try { box.value = localStorage.getItem(slot) || ''; } catch (e) {}
     check(box);
     box.addEventListener('input', function () {
-      try { localStorage.setItem(KEY + index, box.value); } catch (e) {}
+      try { localStorage.setItem(slot, box.value); } catch (e) {}
       check(box); total();
     });
   });

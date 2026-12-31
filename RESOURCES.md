@@ -11,6 +11,13 @@ In `docs/`, outside git. The page pins were checked against the files.
 - Also on disk: `ISLR_First_Printing.pdf` (the R edition, different pagination), `The Elements of Statistical Learning.pdf`, `mml-book.pdf`, `bv_cvxbook.pdf`, `main_notes.pdf` (CS229), `ed3book_aug26.pdf` (Jurafsky & Martin).
   Use for: a second source when the two above do not cover a step. No page is pinned yet.
 
+## Teaching method
+
+- K. A. Stroud with D. J. Booth, *Engineering Mathematics*, 8th ed., 2020. [Publisher's preview, PDF](https://api.pageplace.de/preview/DT0400.9781352010282_A42593852/preview-9781352010282_A42593852.pdf).
+  "How to use this book", printed p. xxiv, read 2027-01-01: numbered frames, a response in almost every frame with the answer in the next one, *Learning outcomes*, *Can You?* checklist, *Test exercise*, *Further problems*. Use for: the form of each lesson (`AGENTS.md`, *Lesson*). It is also a practice book for algebra, matrices and differentiation (Part I, Programmes F.1 to F.13, and Part II). It has no machine learning.
+- [Article: "Method is more than the sum of its parts" by Nigel Steele, Times Higher Education, 2000](https://timeshighereducation.com/node/25727)
+  Why Stroud's method works for a student who goes at their own pace. One opinion, by a former colleague. No ranking of textbooks for self-study was found that is better than forum opinion.
+
 ## Knowledge
 
 Floating-point comparison, the topic of `MISSION.md`.
